@@ -4,9 +4,9 @@
 //   o1 'PP' drives osc() frequency and the colour of a modulate()d osc
 //   o2 'C' drives Hydra's own scroll() of a kaleid pattern: eased square moves
 //   o3 'RH' sets kaleid() sides in jumps; 'R' sets a feedback modulate() amount
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
-const S = hydraLzx.scrolls
+const S = hydraEuro.scrolls
 
 const o = S('O', 0.1, 1)
 shape(4, 0.3, 0.01).repeat(3, 2).rotate(() => 2 * o.x()).scale(() => 1 + 0.4 * o.y())

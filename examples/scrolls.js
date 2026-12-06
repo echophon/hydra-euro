@@ -1,13 +1,13 @@
-// scrolls — LZX Scrolls' motion paths as per-frame functions, for any float argument in Hydra.
-//   const m = hydraLzx.scrolls(mode, speed, depth)  → m.x, m.y (centred on 0, ±depth)
+// scrolls — a scroll generator's motion paths as per-frame functions, for any float argument in Hydra.
+//   const m = hydraEuro.scrolls(mode, speed, depth)  → m.x, m.y (centred on 0, ±depth)
 //   modes: 'H' 'V' 'HV' drift · 'O' orbit · 'PP' bounce · 'C' eased square · 'J' rosette
 //          'R' smooth random · 'RH' held random
-//   Patch them into ramps' phase offsets (Scrolls moves the ramps), or into anything else:
+//   Patch them into ramps' phase offsets (scrolling moves the ramps), or into anything else:
 //   .fold(n, m.x), .rotate(m.y), .scroll(m.x, m.y), scanOsc(…), .color(…)
 //   o0 'O' orbit · o1 'PP' bounce · o2 'C' eased square · o3 'J' rosette + an 'RH' dot
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
-const S = hydraLzx.scrolls
+const S = hydraEuro.scrolls
 // A dot cut from moved ramps (hv circle + inverted key). Like Hydra's own shape(), it is
 // oval on a wide frame; the 'O' and 'J' paths correct their own aspect
 const dot = (m, size, col) => ramps(0, 1, 0, 0, m.x, m.y).hv(0, 2).key(size, -40).color(...col)

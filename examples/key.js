@@ -1,10 +1,10 @@
-// key / keyBy — the Doorway linear key: k = clamp(½ + gain·(luma − th)), gain 1 soft … 64 hard.
+// key / keyBy — the linear key: k = clamp(½ + gain·(luma − th)), gain 1 soft … 64 hard.
 //   <chain>.key(th, gain, outline)          outline 1 = a contour line of width ≈ 2/gain · gain < 0 inverts
 //   <chain>.keyBy(cv, th, gain, depth, outline)   threshold displaced per pixel by cv's luma
 //   Output vec4(k): the fill is Hydra's own compositing, fg.mask(k) or bg.layer(fg.mask(k))
 //   o0 topographic lines (fold → key outline) · o1 a gain sweep, soft ↔ hard
 //   o2 keyBy: a noise CV moves the threshold · o3 keyed fill, outline and an inverted key, layered
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 // fold makes iso-brightness rings; the outline key turns each into a thin contour line
 noise(2, 0.05).fold(3, () => time * 0.05).key(0.5, 14, 1).color(0.4, 1, 0.6).out(o0)

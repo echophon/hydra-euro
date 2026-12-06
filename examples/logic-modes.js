@@ -1,7 +1,7 @@
 // logic modes — the four operators between the same two chains, per channel:
 // A = a horizontal triangle (ramps mirrored), B = a radial ramp; folded so the result shows.
 //   o0 mode 0 avg · o1 mode 1 min (AND) · o2 mode 2 max (OR) · o3 mode 3 |a − b| (XOR)
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 const A = () => ramps(1, 1, 0, 0, () => time * 0.05).r()
 const B = () => shape(100, 0, 1.5)

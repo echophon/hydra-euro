@@ -3,7 +3,7 @@
 //   o1 polar dir 1, shown raw: the ramps read as (radius, angle) and turned back into (x, y)
 //   o2 remap amount sweeping 0 → 1: an osc bending from straight into a polar wrap
 //   o3 polar's centre (cx, cy) circling: the spokes' hub moves
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 // Square ramp pair on a wide frame. gradient(), not ramps(): the stretch takes x past 0…1,
 // where ramps' default edge (wrap) would cut the field into blocks

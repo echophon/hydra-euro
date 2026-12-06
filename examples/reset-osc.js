@@ -1,4 +1,4 @@
-// resetOsc — an oscillator hard-synced by a picture (Prismatic Ray / DWO3 reset). Along each
+// resetOsc — an oscillator hard-synced by a picture (an oscillator's reset input). Along each
 // scan line, every rising edge of the sync image (luma crossing th) restarts the wave.
 //   resetOsc(tex, freq, th, taps, shape, gate)   freq in cycles per frame width
 //   shape 0 sine · 1 triangle · 2 saw · 3 square · gate 1 = output 0 while the sync is high
@@ -6,7 +6,7 @@
 //   o0 the sync image · o1 saw restarted at each left edge: the shapes "echo" rightward
 //   o2 gate mode: the wave runs only outside the shapes, folded · o3 the waveform as a
 //   key and as FM: resetOsc → modulateScrollX → key → layer over the sync image
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 shape(5, 0.3, 0.005).rotate(() => time * 0.2)
   .add(shape(100, 0.12, 0.005).scrollX(() => 0.3 * Math.sin(time * 0.4)))

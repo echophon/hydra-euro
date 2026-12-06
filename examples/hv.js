@@ -1,11 +1,11 @@
-// hv / logic — DSG3 analog logic. Continuous min = AND, max = OR, |a−b| = XOR, avg = mix.
+// hv / logic — Analog logic. Continuous min = AND, max = OR, |a−b| = XOR, avg = mix.
 //   <chain>.hv(mode, curve)    logic between the chain's own r (H) and g (V), centred and folded
 //      mode 0 avg (diamond; circle with curve 2) · 1 min (cross) · 2 max (square) · 3 |h−v| (X)
 //   <chain>.logic(other, mode)  the same operators between two chains, per channel
 //   gradient() carries x in r and y in g, so gradient().hv() is a shape signal for .key / .fold
 //   o0 one shape on a 2×2 grid, mode cycling · o1 rotated and folded: concentric squares
 //   o2 logic AND: stripes only inside a triangle · o3 noise-warped ramps → a breathing shape
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 // A 2×2 grid of ramp pairs (repeat) gives four copies of one shape. mode steps every 2 s
 // (diamond → cross → square → X) and curve breathes around 2 (circle-ish in mode 0).

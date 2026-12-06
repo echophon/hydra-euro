@@ -4,7 +4,7 @@
 //      (alpha 0 there: the window key)
 //   o2 soft sweeping 0 → 1: hard bands → each band blends into the next
 //   o3 fold before ribbons, freq stepping 0.5 → 1 → 2 → 4: 8, 16, 32, 64 bands
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 const disc = () => shape(100, 0, 1.5)
 

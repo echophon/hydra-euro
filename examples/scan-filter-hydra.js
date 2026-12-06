@@ -3,7 +3,7 @@
 //   o1 feedback: scanFilter reads its own output, so the smear accumulates frame after frame
 //   o2 kaleid() before scanFilter: the filter's "left" direction is turned with each wedge
 //   o3 the edge signal into fold() + colorama(): the contours of the edges
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 osc(12, 0.05, 1.2).thresh(0.5, 0.02).mult(shape(100, 0.7, 0.01))
   .add(shape(3, 0.2, 0.01).rotate(() => time * 0.3).color(1, 0.6, 0.2))

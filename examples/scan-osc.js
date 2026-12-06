@@ -4,14 +4,14 @@
 //   shape 0 sine · 1 triangle · 2 saw · 3 square
 //   o0 V-locked bars on a 24-line raster · o1 free-running crawl + modulateScrollX FM
 //   o2 H × V square waves through .logic (XOR) · o3 a scanOsc folded and used as a modulator
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 // V-locked: freq = m/lines gives m near-horizontal bars; on a coarse raster they step line by line
 scanOsc(() => 5 / 24 + 0.03 * Math.sin(time * 0.3), 24, 2, 1).color(1, 0.55, 0.15).out(o0)
 
 // Free-running on 60 lines: freq·lines = 241.004, so the bars lean one period down the frame
 // and crawl 0.004 cycles per frame. modulateScrollX shifts the phase along each line per pixel:
-// DWO3's video-rate linear FM
+// video-rate linear FM, as on an analog video oscillator
 scanOsc(4 + 1.004 / 60, 60, 0, 0)
   .modulateScrollX(osc(3, 0.05).rotate(() => time * 0.1), 0.15)
   .color(0.3, 0.8, 1).out(o1)

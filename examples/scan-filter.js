@@ -5,7 +5,7 @@
 //   tex is a rendered output: here o0 holds the scene, the other three filter it
 //   o0 the scene · o1 the analog "smear to the right" · o2 rising edges red, falling blue
 //   o3 Sabattier: a folded (solarized) image with Mackie lines from scanFilter, horizontal + vertical
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 // A scene with hard edges: a turning pentagon, a moving disc, and thresholded stripes in a ring
 shape(5, 0.32, 0.005).rotate(() => time * 0.15)

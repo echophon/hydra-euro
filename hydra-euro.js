@@ -1,26 +1,26 @@
 /*!
- * hydra-lzx.js — LZX Industries–inspired video-synthesis operators for Hydra
+ * hydra-euro.js — modular (Eurorack-style) video-synthesis operators for Hydra
  * https://hydra.ojack.xyz  (tested against hydra-synth 1.4.0, WebGL1/regl)
  *
  * Every function is a native Hydra chain element (color / combine / src / coord), so it
- * composes with osc, noise, shape, gradient, modulate*, mult, add, layer and out. LZX's
+ * composes with osc, noise, shape, gradient, modulate*, mult, add, layer and out. The modular
  * idea is that everything is a voltage, coordinates included (a ramp at 0.5 V is the screen
  * centre); in Hydra, a colour value 0–1 plays the role of 0–1 V.
  *
  * Operators whose control matters per pixel come in two forms:
  *   .op(x)            color: x is one value per frame (a number or () => …)
- *   .opBy(chain, …)   combine: the chain's luma is a per-pixel control voltage (an LZX patch cable)
+ *   .opBy(chain, …)   combine: the chain's luma is a per-pixel control voltage (a patch cable)
  *
  * ─── Waveshaping ────────────────────────────────────────────────────────────
  *   <chain>.fold(freq, phase, spread)                            color
- *       The LZX frequency doubler (Staircase, Stairs, DSG3 fold, Navigator mirror), as
- *       T(freq·x + phase) with T(x) = 1 − |1 − 2·fract(x)|: Lars Larsen's doubler extended
+ *       The analog frequency doubler (wavefolder / mirror stages of video-synth modules), as
+ *       T(freq·x + phase) with T(x) = 1 − |1 − 2·fract(x)|: the classic doubler extended
  *       periodically. n chained doublers equal freq = 2^(n−1), so freq is a continuous
- *       multiplier: 0.5 = passthrough, 1 = one doubler, 16 = Staircase's five.
+ *       multiplier: 0.5 = passthrough, 1 = one doubler, 16 = five cascaded doublers.
  *       Ramps become bars, radial gradients become concentric rings, a camera becomes a
  *       topographic multi-solarize. Increasing phase scrolls every ring seamlessly.
  *       spread 0 folds each channel; spread 1 folds luma into R, G, B at freq, freq/2,
- *       freq/4 (Staircase's /1 /2 /4 outputs). Alpha passes through.
+ *       freq/4 (/1 /2 /4 outputs). Alpha passes through.
  *   <chain>.foldBy(cv, depth, freq, fm, spread)                  combine
  *       Same, with a per-pixel control voltage from the cv chain's luma (centred on 0.5):
  *       phase += depth·(cv − 0.5); freq ·= 1 + fm·(2cv − 1).
@@ -28,7 +28,7 @@
  *
  * ─── Oscillators ────────────────────────────────────────────────────────────
  *   scanOsc(freq, lines, lock, shape, fps)                       src
- *       A beam-time VCO (Video Waveform Generator, Prismatic Ray, DWO3). The picture is read
+ *       A beam-time VCO (as on video-synth oscillator modules). The picture is read
  *       as a raster of `lines` scan lines (0 = one per pixel row); freq is in cycles per
  *       scan line, and the phase runs on through the raster like the beam does.
  *         lock 0 free:     phase freq·(L + x + N·frame). The pattern crawls fract(freq·N)
@@ -39,15 +39,15 @@
  *                          fract(freq) per line, so freq = m/lines gives m near-horizontal bars.
  *       Coarse `lines` (e.g. 24) shows the raster: sloped bars become steps.
  *       shape: 0 sine, 1 triangle, 2 saw, 3 square. Output is grey, alpha 1.
- *       A source like osc: per-pixel FM is .modulateScrollX(chain, amt) (DWO3's linear FM),
- *       and Prismatic Ray's pedestal/multiply/gain is .brightness()/.contrast()/.thresh().
+ *       A source like osc: per-pixel FM is .modulateScrollX(chain, amt) (linear FM, as on an analog video oscillator),
+ *       and an oscillator module's pedestal/multiply/gain is .brightness()/.contrast()/.thresh().
  *
  *   resetOsc(tex, freq, th, taps, shape, gate)                   src (reads an output)
- *       An oscillator hard-synced by a picture (Prismatic Ray / DWO3 / VWG reset). Along
+ *       An oscillator hard-synced by a picture (an oscillator's reset input). Along
  *       each scan line, every rising crossing of tex's luma through th restarts the wave,
  *       so the waveform starts fresh at every left edge of every shape. freq is in cycles
  *       per frame width. With no edge to the left, the line start is the reset (H-locked).
- *       gate 1 holds the output at 0 while the sync image is above th (VWG gate mode).
+ *       gate 1 holds the output at 0 while the sync image is above th (an oscillator's gate mode).
  *       The search looks up to `taps` steps left (≤ 64, spanning the line so far), then
  *       bisects the bracketing step 6 times, so a hard edge is found to 1/64 of a step:
  *       ≤ taps + 6 reads. shape: 0 sine · 1 triangle · 2 saw · 3 square, all 0 at reset.
@@ -74,17 +74,17 @@
  *
  * ─── Keys and logic ──────────────────────────────────────────────────────────
  *   <chain>.key(th, gain, outline)                               color
- *       The Doorway linear key: k = clamp(½ + gain·(luma − th)). gain 1 is fully soft,
+ *       The linear key: k = clamp(½ + gain·(luma − th)). gain 1 is fully soft,
  *       64 nearly hard; a negative gain inverts the key (alpha too). outline 1 rectifies
  *       it into a contour line of width ≈ 2/|gain| around luma = th + ½/gain. Output vec4(k, k, k, k), so it works directly as
  *       a .mask() input (luma) or through .layer() (alpha). The fill is left to Hydra:
  *       fg.mask(<chain>.key(…))  ·  bg.layer(fg.mask(<chain>.key(…))).
  *   <chain>.keyBy(cv, th, gain, depth, outline)                  combine
  *       Same, with the threshold displaced per pixel by the cv chain's luma:
- *       th + depth·(cv − 0.5). This is Doorway's "displacement of the threshold by
- *       another video signal".
+ *       th + depth·(cv − 0.5). The threshold is displaced by another video
+ *       signal.
  *   <chain>.hv(mode, curve)                                      color
- *       DSG3 analog logic on the chain's own r (H) and g (V) channels, centred and folded
+ *       Analog logic on the chain's own r (H) and g (V) channels, centred and folded
  *       so 0 = centre, 1 = edge: h = |2r−1|^curve, v = |2g−1|^curve.
  *         mode 0 avg (h+v)/2 (diamond; circle with curve 2) · 1 min, AND (cross)
  *              2 max, OR (square) · 3 |h−v|, XOR (X shape)
@@ -96,15 +96,15 @@
  *
  * ─── Ramps and motion ───────────────────────────────────────────────────────
  *   ramps(mirror, curve, angle, edge, x, y)                      src
- *       The Visual Cortex ramp generator + Angles: r = H, g = V (0 at the left / top),
+ *       A video synth's ramp generator + angle rotation: r = H, g = V (0 at the left / top),
  *       b = H and V blended at a nominal angle in degrees (0 = H, 90 = V, 180 = 1 − H,
  *       270 = 1 − V, continuous in between: Angles' fixed ratios, filled in).
  *         mirror 1 folds H into a triangle (peak 1 at the centre), mirror 2 folds both
  *         curve   exponent on both ramps (<1 log-like, brightens; >1 exp-like, darkens)
- *         edge    what a ramp does past the frame, as Scrolls: 0 wrap (sawtooth) ·
+ *         edge    what a ramp does past the frame, as a scroll generator: 0 wrap (sawtooth) ·
  *                 1 mirror (a canvas twice the size) · 2 blank (black)
- *         x, y    phase offsets of the H and V ramps (Scrolls' position): patch
- *                 hydraLzx.scrolls(…).x / .y here. Use these rather than .scroll(): Hydra's
+ *         x, y    phase offsets of the H and V ramps (the scroll position): patch
+ *                 hydraEuro.scrolls(…).x / .y here. Use these rather than .scroll(): Hydra's
  *                 scroll*() and repeat*() wrap coordinates with fract() themselves, so the
  *                 mirror and blank edges would never be reached. .scale() and .rotate()
  *                 don't wrap, so the edge modes apply after them.
@@ -112,8 +112,8 @@
  *       angled ramp alone. One difference: the edge mode applies to any coordinate past 0…1,
  *       so for the aspect stretch .scale(1, () => height / width, 1) use gradient(), which
  *       passes it through, or ramps' edge wraps it into blocks.
- *   hydraLzx.scrolls(mode, speed, depth) → { x, y }               JS helper
- *       LZX Scrolls' motion paths as per-frame functions, for any float argument:
+ *   hydraEuro.scrolls(mode, speed, depth) → { x, y }               JS helper
+ *       A scroll generator's motion paths as per-frame functions, for any float argument:
  *       ramps(0, 1, 45, 1, m.x, m.y), .fold(8, m.x), .rotate(m.x). speed in cycles per second
  *       (a number or () => …), depth = amplitude (default 0.5). x and y are centred on 0.
  *         'H' 'V' 'HV'  linear drift (sawtooth from −depth to +depth)
@@ -126,17 +126,17 @@
  * ─── Coordinates as signals ─────────────────────────────────────────────────
  *   <chain>.remap(coords, amount)                                combineCoord
  *       Reads the chain at the *absolute* position given by the coords chain's (r, g):
- *       st' = mix(st, coords.rg, amount). LZX's patch from processed ramps into a shape
+ *       st' = mix(st, coords.rg, amount). The modular patch from processed ramps into a shape
  *       generator's H/V inputs. gradient() carries (x, y), so remap(gradient()) is the
  *       identity, and any colour function applied to it becomes a coordinate warp:
  *       src(s0).remap(gradient().fold(1)) mirrors into 2×2 tiles, .remap(gradient().polar())
  *       unwraps into polar coordinates. Built-in modulate() adds an offset instead;
  *       remap equals .modulate(coords.sub(gradient()), amount).
  *   <chain>.polar(dir, cx, cy)                                   color
- *       Converts a ramp pair carried in (r, g) between cartesian and polar (Mapper, Scrolls J):
+ *       Converts a ramp pair carried in (r, g) between cartesian and polar (a coordinate mapper; scrolls mode J):
  *         dir 0: (x, y) → (radius, angle): r = 2·|p − c| (1 at mid-edge), g = angle/2π + ½
  *         dir 1: (radius, angle) → (x, y), the inverse
- *       b and alpha pass through. As on LZX hardware, a non-square frame makes circles
+ *       b and alpha pass through. As on analog video hardware, a non-square frame makes circles
  *       ellipses; for true circles, scale x first: gradient().scale(1, () => height / width, 1).
  *       Angle runs clockwise on screen (Hydra's y points down) and wraps at 9 o'clock.
  *
@@ -148,29 +148,29 @@
  *       window key (1 inside lo…hi). soft 0 gives hard bands; up to 1 blends each band
  *       into the next. A .fold() before it multiplies the bands.
  *   <chain>.toYIQ()  /  <chain>.fromYIQ()                        color
- *       NTSC YIQ, as LZX Swatch: (Y, I + ½, Q + ½) in r, g, b, unipolar so it survives an
+ *       NTSC YIQ, as in a video colour processor: (Y, I + ½, Q + ½) in r, g, b, unipolar so it survives an
  *       8-bit buffer. Process luma and chroma separately in between: .r() is luma alone;
  *       .toYIQ().fold(3).fromYIQ() folds all three. fromYIQ is the exact inverse.
  *   <chain>.iq(turn, sat, di, dq)                                color
  *       Rotates chroma by `turn` (in turns), scales it by sat, and offsets it by (di, dq),
  *       keeping luma Y exact. Unlike hue() (HSV), a hue cycle doesn't change brightness.
  *   <chain>.chromaKey(i0, q0, size, fringe)                      color
- *       Polar Fringe: a soft square window around (i0, q0) in the IQ plane; selected colours
+ *       A polar chroma keyer: a soft square window around (i0, q0) in the IQ plane; selected colours
  *       get alpha 0, so bg.layer(fg.chromaKey()) is a green screen. Defaults target pure
  *       green (−0.274, −0.523); size is the window's half-width and fringe its soft edge.
  *       rgb passes through, and alpha is multiplied. I and Q scale with brightness, so aim the
- *       key at the real screen colour: .chromaKey(...hydraLzx.iqOf(0.1, 0.75, 0.15), 0.1, 0.05).
- *   hydraLzx.iqOf(r, g, b) → [i, q]                              JS helper
+ *       key at the real screen colour: .chromaKey(...hydraEuro.iqOf(0.1, 0.75, 0.15), 0.1, 0.05).
+ *   hydraEuro.iqOf(r, g, b) → [i, q]                              JS helper
  *       The chroma of an RGB colour (0–1), for chromaKey's (i0, q0) or iq's (di, dq).
  *
  * Load in the editor (served by jsDelivr from a tagged GitHub release):
- *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+ *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
  * loadScript resolves even when the URL fails to load, so check that
- * `hydraLzx.version` exists afterwards.
+ * `hydraEuro.version` exists afterwards.
  */
 ;(() => {
-  const NAME = 'hydra-lzx'
-  const VERSION = '0.2.0'
+  const NAME = 'hydra-euro'
+  const VERSION = '0.3.0'
   const fail = (msg) => { throw new Error(`${NAME}: ${msg}`) }
 
   const G = window
@@ -222,7 +222,7 @@
   // The src shader takes the free-running crawl as a uniform (crawl, in cycles, already
   // wrapped to [0,1)), so GLSL never multiplies by a growing frame count.
   setFunction({
-    name: '_lzxScanOsc',
+    name: '_euroScanOsc',
     type: 'src',
     inputs: [
       { type: 'float', name: 'freq', default: 8 },
@@ -259,14 +259,14 @@
       const f = val(freq), n = val(lines), N = n > 0.5 ? Math.floor(n) : G.height
       return fract(fract(f * N) * Math.floor(val(fps) * G.time))
     }
-    return G._lzxScanOsc(freq, lines, lock, shape, crawl)
+    return G._euroScanOsc(freq, lines, lock, shape, crawl)
   }
 
   // Default texture for sampler inputs: Hydra's first output
   const H = G.hydraSynth || G._hydra
   const out0 = (H && H.o && H.o[0]) || G.o0
 
-  // ─── resetOsc (Prismatic Ray / DWO3 reset by an image) ────────────────────
+  // ─── resetOsc (oscillator reset by an image) ────────────────────
   setFunction({
     name: 'resetOsc',
     type: 'src',
@@ -376,7 +376,7 @@
       float t = th + depth * (dot(_c1.rgb, vec3(0.299, 0.587, 0.114)) - 0.5);` + KEY_BODY,
   })
 
-  // ─── hv / logic (DSG3) ────────────────────────────────────────────────────
+  // ─── hv / logic (analog logic) ────────────────────────────────────────────────────
   setFunction({
     name: 'hv',
     type: 'color',
@@ -406,7 +406,7 @@
       return vec4(o, max(_c0.a, _c1.a));`,
   })
 
-  // ─── ramps (Visual Cortex + Angles) ───────────────────────────────────────
+  // ─── ramps (ramp generator + angle) ───────────────────────────────────────
   setFunction({
     name: 'ramps',
     type: 'src',
@@ -479,7 +479,7 @@
       return vec4(c, step(lo, l) * step(l, hi));`,
   })
 
-  // ─── YIQ (Swatch) ─────────────────────────────────────────────────────────
+  // ─── YIQ (colour processor) ─────────────────────────────────────────────────────────
   // NTSC forward matrix; the inverse is computed exactly (not the rounded textbook one)
   const TO_IQ = `
       vec3 c = _c0.rgb;
@@ -520,7 +520,7 @@
       return vec4(${FROM_IQ('Y', 'iq.x', 'iq.y')}, _c0.a);`,
   })
 
-  // ─── chromaKey (Polar Fringe) ─────────────────────────────────────────────
+  // ─── chromaKey (polar chroma key) ─────────────────────────────────────────────
   setFunction({
     name: 'chromaKey',
     type: 'color',
@@ -538,7 +538,7 @@
 
   const iqOf = (r, g, b) => [0.596 * r - 0.274 * g - 0.322 * b, 0.211 * r - 0.523 * g + 0.312 * b]
 
-  // ─── scrolls (LZX Scrolls motion paths) ───────────────────────────────────
+  // ─── scrolls (scroll-generator motion paths) ─────────────────────────────
   const tri = (u) => 1 - Math.abs(1 - 2 * fract(u)) // 0 → 1 → 0, period 1
   const ease = (u) => u * u * (3 - 2 * u)
   // Smooth-cornered square loop, phase u in [0,1): each quarter eases one coordinate across
@@ -579,6 +579,6 @@
     return { x: (props) => at(props, 0), y: (props) => at(props, 1) }
   }
 
-  G.hydraLzx = { version: VERSION, iqOf, scrolls }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps · hydraLzx.scrolls`)
+  G.hydraEuro = { version: VERSION, iqOf, scrolls }
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps · hydraEuro.scrolls`)
 })()

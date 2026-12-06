@@ -1,6 +1,6 @@
-# hydra-lzx
+# hydra-euro
 
-LZX Industries–inspired functions for [Hydra](https://hydra.ojack.xyz) (hydra-synth 1.4.0, WebGL1/regl), built as **composable chain elements**: every function is a native `src`, `coord`, `color`, `combine` or `combineCoord` that chains with `osc`, `noise`, `shape`, `modulate*`, `mult`, `add`, `layer` and `out`.
+Modular (Eurorack-style) video-synthesis functions for [Hydra](https://hydra.ojack.xyz) (hydra-synth 1.4.0, WebGL1/regl), built as **composable chain elements**: every function is a native `src`, `coord`, `color`, `combine` or `combineCoord` that chains with `osc`, `noise`, `shape`, `modulate*`, `mult`, `add`, `layer` and `out`.
 
 Sibling of [hydra-scan](../hydra-scan) (`hydra-scanimate.js`: scan-processor, slit-scan, beam and phosphor instruments). It follows that project's conventions:
 - one loadable file of `setFunction` GLSL;
@@ -11,11 +11,11 @@ Sibling of [hydra-scan](../hydra-scan) (`hydra-scanimate.js`: scan-processor, sl
 ## Use
 
 ```js
-await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 shape(100, 0, 1.5).fold(8, () => -time * 0.3).out()
 ```
 
-Always load a **tagged** URL (`@vX.Y.Z`). jsDelivr serves a tag's file unchanged forever. Branch URLs (`@main`, or none) are cached for hours by jsDelivr and then by the browser, so after an update they can serve an older file that lacks newer functions. That shows up as `TypeError: ….key is not a function`. Check what you got with `hydraLzx.version`.
+Always load a **tagged** URL (`@vX.Y.Z`). jsDelivr serves a tag's file unchanged forever. Branch URLs (`@main`, or none) are cached for hours by jsDelivr and then by the browser, so after an update they can serve an older file that lacks newer functions. That shows up as `TypeError: ….key is not a function`. Check what you got with `hydraEuro.version`.
 
 ## Develop
 
@@ -23,7 +23,7 @@ Always load a **tagged** URL (`@vX.Y.Z`). jsDelivr serves a tag's file unchanged
 node dev/serve.mjs          # → http://localhost:8788/  (every examples/*.js; ←/→ switch, c shows code)
 ```
 
-The harness loads the local `hydra-lzx.js` (no cache). Examples fall back to the jsDelivr URL in the editor.
+The harness loads the local `hydra-euro.js` (no cache). Examples fall back to the jsDelivr URL in the editor.
 
 ## Examples
 
@@ -46,18 +46,18 @@ Each example uses all four outputs (o0–o3), and its header comment says what e
 | `.toYIQ` / `.fromYIQ` / `.iq` | [overview](examples/yiq.js) · [modes](examples/yiq-modes.js) · [with Hydra built-ins](examples/yiq-hydra.js) |
 | `resetOsc` | [overview](examples/reset-osc.js) · [modes](examples/reset-osc-modes.js) · [with Hydra built-ins](examples/reset-osc-hydra.js) |
 | `ramps` | [overview](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js) |
-| `hydraLzx.scrolls` | [overview](examples/scrolls.js) · [modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js) |
+| `hydraEuro.scrolls` | [overview](examples/scrolls.js) · [modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js) |
 
 ## Research
 
 Local only: `research/` is in `.gitignore`.
 
-- [`research/notes/01-lzx-industries.md`](research/notes/01-lzx-industries.md): LZX's modules (Visual Cortex, Expedition, Gen3, Videomancer SDK) read as signal operators, mapped to Hydra types, with a ranked shortlist and UNTESTED GLSL sketches.
+- `research/notes/`: modular video-synthesis modules read as signal operators, mapped to Hydra types, with a ranked shortlist and UNTESTED GLSL sketches.
 
 ## Design rules (from the research)
 
-- **Coordinates are signals.** LZX's H/V ramps carry screen position as a voltage (0.5 V = centre), and that range maps one to one onto Hydra's 0–1 colour.
-- **Per-pixel control needs a `combine` twin.** Hydra float arguments update once per frame; LZX patch cables change per pixel. Any operator whose control matters per pixel ships as `.op(x)` (`color`) plus `.opBy(chain, depth)` (`combine`).
+- **Coordinates are signals.** A video synth's H/V ramps carry screen position as a voltage (0.5 V = centre), and that range maps one to one onto Hydra's 0–1 colour.
+- **Per-pixel control needs a `combine` twin.** Hydra float arguments update once per frame; patch cables change per pixel. Any operator whose control matters per pixel ships as `.op(x)` (`color`) plus `.opBy(chain, depth)` (`combine`).
 - Tested on hydra-synth 1.4.0:
   - `combine` inputs can't be omitted;
   - a `src` can take a `vec4` chain input;
@@ -72,13 +72,13 @@ Local only: `research/` is in `.gitignore`.
 
 1. ✅ `.fold(freq, phase, spread)` + `.foldBy(cv, depth, freq, fm, spread)`: the frequency doubler in closed form ([example](examples/fold.js))
 2. ✅ `scanOsc(freq, lines, lock, shape, fps)`: sync-locked oscillators, free / H-locked / V-locked; the crawl is exact in JS ([example](examples/scan-osc.js))
-3. ✅ `.key(th, gain, outline)` + `.keyBy(cv, th, gain, depth, outline)`: Doorway soft key; the fill is left to `mask`/`layer` ([example](examples/key.js))
-4. ✅ `.hv(mode, curve)` + `.logic(chain, mode)`: DSG3 analog logic, AND/OR/XOR/avg ([example](examples/hv.js))
+3. ✅ `.key(th, gain, outline)` + `.keyBy(cv, th, gain, depth, outline)`: linear soft key; the fill is left to `mask`/`layer` ([example](examples/key.js))
+4. ✅ `.hv(mode, curve)` + `.logic(chain, mode)`: analog logic, AND/OR/XOR/avg ([example](examples/hv.js))
 5. ✅ `.remap(coords, amount)` + `.polar(dir, cx, cy)`: colour → absolute coordinates; cartesian ↔ polar ([example](examples/remap.js))
 6. ✅ `scanFilter(tex, width, depth, edge, dry, taps, vertical)`: causal filter along the scan line: smear, edges, Mackie lines ([example](examples/scan-filter.js))
 7. ✅ `.ribbons(lo, hi, rot, soft)`: 3-bit band coding, R/G/B = bits, window key → alpha ([example](examples/ribbons.js))
-8. ✅ `.chromaKey(i0, q0, size, fringe)` + `hydraLzx.iqOf(r, g, b)`: Hydra's first chroma key ([example](examples/chroma-key.js))
+8. ✅ `.chromaKey(i0, q0, size, fringe)` + `hydraEuro.iqOf(r, g, b)`: Hydra's first chroma key ([example](examples/chroma-key.js))
 9. ✅ `.toYIQ()` / `.fromYIQ()` / `.iq(turn, sat, di, dq)`: luma-exact hue rotation and saturation ([example](examples/yiq.js))
 10. ✅ `resetOsc(tex, freq, th, taps, shape, gate)`: an oscillator reset by an image's rising edges, with gate mode ([example](examples/reset-osc.js))
-11. ✅ `ramps(mirror, curve, angle, edge, x, y)`: H/V/angled ramps with Scrolls' wrap / mirror / blank edges ([example](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js))
-12. ✅ `hydraLzx.scrolls(mode, speed, depth)`: Scrolls' motion paths as per-frame `{x, y}` functions ([example](examples/scrolls.js) · [all modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js))
+11. ✅ `ramps(mirror, curve, angle, edge, x, y)`: H/V/angled ramps with a scroll generator's wrap / mirror / blank edges ([example](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js))
+12. ✅ `hydraEuro.scrolls(mode, speed, depth)`: scroll-generator motion paths as per-frame `{x, y}` functions ([example](examples/scrolls.js) · [all modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js))

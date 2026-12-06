@@ -1,6 +1,6 @@
 // Zero-dependency dev server: serves the repo root with CORS + no-cache.
 //   node dev/serve.mjs [port]   → http://localhost:8788/  (harness)
-// The extension is also reachable from the online editor at http://localhost:8788/hydra-lzx.js
+// The extension is also reachable from the online editor at http://localhost:8788/hydra-euro.js
 import { createServer } from 'node:http'
 import { readFile, readdir } from 'node:fs/promises'
 import { extname, join, normalize, resolve } from 'node:path'
@@ -30,4 +30,4 @@ createServer(async (req, res) => {
     res.writeHead(404, headers).end('not found')
     console.log(404, path)
   }
-}).listen(port, '127.0.0.1', () => console.log(`hydra-lzx dev → http://localhost:${port}/`))
+}).listen(port, '127.0.0.1', () => console.log(`hydra-euro dev → http://localhost:${port}/`))

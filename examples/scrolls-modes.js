@@ -1,12 +1,12 @@
-// scrolls modes — every hydraLzx.scrolls path, drawn as a dot with a feedback trail so the
+// scrolls modes — every hydraEuro.scrolls path, drawn as a dot with a feedback trail so the
 // shape of the path shows. Each dot is ramps moved by the path's x, y (hv circle + key).
 //   o0 'H' · 'V' · 'HV' linear drift (sawtooth, wraps)
 //   o1 'O' orbit (aspect-corrected) · 'J' rosette (an orbit whose radius breathes)
 //   o2 'PP' bounce (triangle x, sine y) · 'C' eased square (slow-out / slow-in at each corner)
 //   o3 'R' smooth random · 'RH' held random (sample and hold)
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
-const S = hydraLzx.scrolls
+const S = hydraEuro.scrolls
 const dot = (m, col, size = 0.0015) => ramps(0, 1, 0, 0, m.x, m.y).hv(0, 2).key(size, -600).color(...col)
 // Feedback: the previous frame, faded, plus the new dots. brightness(−.003) subtracts a step each
 // frame: a fade factor alone stalls in an 8-bit buffer and leaves grey ghost paths

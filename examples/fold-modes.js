@@ -1,8 +1,8 @@
 // fold modes — each parameter of .fold / .foldBy on its own.
-//   o0 freq stepping 0.5 (passthrough) → 1 → 2 → 4 → 8 → 16 (Staircase's five doublers), on a ramp
+//   o0 freq stepping 0.5 (passthrough) → 1 → 2 → 4 → 8 → 16 (five cascaded doublers), on a ramp
 //   o1 phase: rings scroll outward seamlessly · o2 spread 1: luma → R, G, B at freq, /2, /4
 //   o3 foldBy with fm: an osc CV pushes the frequency up and down across the frame
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 const FREQS = [0.5, 1, 2, 4, 8, 16]
 ramps().r().fold(() => FREQS[Math.floor(time / 2) % FREQS.length]).out(o0)

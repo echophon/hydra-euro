@@ -1,10 +1,10 @@
-// toYIQ / fromYIQ / iq — LZX Swatch: luma (Y) and chroma (I, Q) processed separately.
+// toYIQ / fromYIQ / iq — a video colour processor: luma (Y) and chroma (I, Q) processed separately.
 //   <chain>.toYIQ() → (Y, I + ½, Q + ½) · <chain>.fromYIQ() is the exact inverse
 //   <chain>.iq(turn, sat, di, dq)   rotate chroma (turns), scale it, offset it; Y stays exact
 //   unlike hue() (HSV), a hue cycle with iq doesn't change brightness
 //   o0 a hue cycle at constant luma · o1 fold in YIQ space · o2 greys tinted by a rotating
 //   chroma offset · o3 saturation swept through 0 into the complementary colours
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 const scene = () => osc(10, 0.05, 1.5).modulate(noise(2, 0.1), 0.2)
 

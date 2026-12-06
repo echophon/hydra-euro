@@ -4,7 +4,7 @@
 //   o2 free-running (lock 0): freq·lines just off a whole number, so the bars crawl; the
 //      fractional part swings ±0.01 cycles per frame, so the crawl slows, stops and reverses
 //   o3 lines stepping 8 → 16 → 32 → 64: the same sloped saw, its raster getting finer
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
 
 scanOsc(6, 0, 1, () => Math.floor(time / 2) % 4).color(1, 0.6, 0.2).out(o0)
 
