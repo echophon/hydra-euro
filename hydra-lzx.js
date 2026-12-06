@@ -64,14 +64,31 @@
  *       The same operators between two chains, per channel: 0 avg · 1 min AND ·
  *       2 max OR · 3 |a−b| XOR. Alpha = max.
  *
+ * ─── Coordinates as signals ─────────────────────────────────────────────────
+ *   <chain>.remap(coords, amount)                                combineCoord
+ *       Reads the chain at the *absolute* position given by the coords chain's (r, g):
+ *       st' = mix(st, coords.rg, amount). LZX's patch from processed ramps into a shape
+ *       generator's H/V inputs. gradient() carries (x, y), so remap(gradient()) is the
+ *       identity, and any colour function applied to it becomes a coordinate warp:
+ *       src(s0).remap(gradient().fold(1)) mirrors into 2×2 tiles, .remap(gradient().polar())
+ *       unwraps into polar coordinates. Built-in modulate() adds an offset instead;
+ *       remap equals .modulate(coords.sub(gradient()), amount).
+ *   <chain>.polar(dir, cx, cy)                                   color
+ *       Converts a ramp pair carried in (r, g) between cartesian and polar (Mapper, Scrolls J):
+ *         dir 0: (x, y) → (radius, angle): r = 2·|p − c| (1 at mid-edge), g = angle/2π + ½
+ *         dir 1: (radius, angle) → (x, y), the inverse
+ *       b and alpha pass through. As on LZX hardware, a non-square frame makes circles
+ *       ellipses; for true circles, scale x first: gradient().scale(1, () => height / width, 1).
+ *       Angle runs clockwise on screen (Hydra's y points down) and wraps at 9 o'clock.
+ *
  * Load in the editor (served by jsDelivr from a tagged GitHub release):
- *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.1.0/hydra-lzx.js')
+ *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
  * loadScript resolves even when the URL fails to load, so check that
  * `hydraLzx.version` exists afterwards.
  */
 ;(() => {
   const NAME = 'hydra-lzx'
-  const VERSION = '0.1.0'
+  const VERSION = '0.2.0'
   const fail = (msg) => { throw new Error(`${NAME}: ${msg}`) }
 
   const G = window
@@ -225,6 +242,32 @@
       return vec4(o, max(_c0.a, _c1.a));`,
   })
 
+  // ─── remap / polar ────────────────────────────────────────────────────────
+  setFunction({
+    name: 'remap',
+    type: 'combineCoord',
+    inputs: [{ type: 'float', name: 'amount', default: 1 }],
+    glsl: `
+      return mix(_st, _c0.rg, amount);`,
+  })
+
+  setFunction({
+    name: 'polar',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'dir', default: 0 },
+      { type: 'float', name: 'cx', default: 0.5 },
+      { type: 'float', name: 'cy', default: 0.5 },
+    ],
+    glsl: `
+      if (dir < 0.5) {
+        vec2 p = _c0.rg - vec2(cx, cy);
+        return vec4(2.0 * length(p), atan(p.y, p.x) / 6.2831853 + 0.5, _c0.b, _c0.a);
+      }
+      float a = (_c0.g - 0.5) * 6.2831853;
+      return vec4(vec2(cx, cy) + 0.5 * _c0.r * vec2(cos(a), sin(a)), _c0.b, _c0.a);`,
+  })
+
   G.hydraLzx = { version: VERSION }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic`)
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic .remap .polar`)
 })()
