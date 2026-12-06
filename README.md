@@ -25,6 +25,29 @@ node dev/serve.mjs          # → http://localhost:8788/  (every examples/*.js; 
 
 The harness loads the local `hydra-lzx.js` (no cache). Examples fall back to the jsDelivr URL in the editor.
 
+## Examples
+
+Each example uses all four outputs (o0–o3), and its header comment says what each one shows. Run `node dev/serve.mjs` and step through them at http://localhost:8788/. In the editor, the examples load the tagged release.
+
+- **overview:** the function at work.
+- **modes:** each parameter swept on its own.
+- **with Hydra built-ins:** the function chained before, after and inside built-in functions, including feedback.
+
+| Function | Examples |
+|---|---|
+| `.fold` / `.foldBy` | [overview](examples/fold.js) · [modes](examples/fold-modes.js) · [with Hydra built-ins](examples/fold-hydra.js) |
+| `scanOsc` | [overview](examples/scan-osc.js) · [modes](examples/scan-osc-modes.js) · [with Hydra built-ins](examples/scan-osc-hydra.js) |
+| `.key` / `.keyBy` | [overview](examples/key.js) · [modes](examples/key-modes.js) · [with Hydra built-ins](examples/key-hydra.js) |
+| `.hv` / `.logic` | [overview](examples/hv.js) · [modes](examples/hv-modes.js) · [logic modes](examples/logic-modes.js) · [with Hydra built-ins](examples/hv-hydra.js) |
+| `.remap` / `.polar` | [overview](examples/remap.js) · [modes](examples/remap-modes.js) · [with Hydra built-ins](examples/remap-hydra.js) |
+| `scanFilter` | [overview](examples/scan-filter.js) · [modes](examples/scan-filter-modes.js) · [with Hydra built-ins](examples/scan-filter-hydra.js) |
+| `.ribbons` | [overview](examples/ribbons.js) · [modes](examples/ribbons-modes.js) · [with Hydra built-ins](examples/ribbons-hydra.js) |
+| `.chromaKey` | [overview](examples/chroma-key.js) · [modes](examples/chroma-key-modes.js) |
+| `.toYIQ` / `.fromYIQ` / `.iq` | [overview](examples/yiq.js) · [modes](examples/yiq-modes.js) · [with Hydra built-ins](examples/yiq-hydra.js) |
+| `resetOsc` | [overview](examples/reset-osc.js) · [modes](examples/reset-osc-modes.js) · [with Hydra built-ins](examples/reset-osc-hydra.js) |
+| `ramps` | [overview](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js) |
+| `hydraLzx.scrolls` | [overview](examples/scrolls.js) · [modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js) |
+
 ## Research
 
 Local only: `research/` is in `.gitignore`.
@@ -41,6 +64,8 @@ Local only: `research/` is in `.gitignore`.
   - `_st.y` is 0 at the **top** of the screen, so scan lines count down from `_st.y = 0`;
   - combine functions such as `mult`/`add` take a chain, not a number: `.mult(0.5)` throws "Arguments must be a texture or GlslSource" (use `.color(.5, .5, .5)`);
   - aspect: `gradient().scale(1, () => height / width, 1)` makes a square ramp pair on a wide frame;
+  - `add()` sums alpha too: `solid(…).add(noise().color(r, g, b))` has alpha 2, which halves a key's effect. Pass 0 as `color()`'s alpha;
+  - `ribbons` codes every pixel, and only its alpha marks the lo…hi window, so composite it with `layer()`, not `add()`;
   - `scroll*()` and `repeat*()` wrap coordinates with `fract()`, but `scale()` and `rotate()` don't. So ramps' mirror and blank edges are reached through its own `x, y` offsets or after `.scale()`/`.rotate()`, never after `.scroll()`.
 
 ## Plan (ranked shortlist from the note)

@@ -109,7 +109,9 @@
  *                 mirror and blank edges would never be reached. .scale() and .rotate()
  *                 don't wrap, so the edge modes apply after them.
  *       A drop-in for gradient() in front of .hv(), .polar(), .remap(), .fold(); .b() takes the
- *       angled ramp alone.
+ *       angled ramp alone. One difference: the edge mode applies to any coordinate past 0…1,
+ *       so for the aspect stretch .scale(1, () => height / width, 1) use gradient(), which
+ *       passes it through, or ramps' edge wraps it into blocks.
  *   hydraLzx.scrolls(mode, speed, depth) → { x, y }               JS helper
  *       LZX Scrolls' motion paths as per-frame functions, for any float argument:
  *       ramps(0, 1, 45, 1, m.x, m.y), .fold(8, m.x), .rotate(m.x). speed in cycles per second

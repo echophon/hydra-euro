@@ -8,7 +8,7 @@
 await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
 
 // The shot: an unevenly lit green screen, and a magenta/orange subject masked into it
-solid(0.1, 0.75, 0.15).add(noise(3, 0.1).color(0.06, 0.15, 0.06))
+solid(0.1, 0.75, 0.15).add(noise(3, 0.1).color(0.06, 0.15, 0.06, 0)) // alpha 0: add() sums alpha too
   .layer(osc(25, 0.1, 1.2).color(1, 0.4, 0.8).mask(shape(5, 0.35, 0.01).rotate(() => time * 0.2)))
   .out(o1)
 
