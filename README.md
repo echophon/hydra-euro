@@ -1,0 +1,53 @@
+# hydra-lzx
+
+LZX Industries–inspired functions for [Hydra](https://hydra.ojack.xyz) (hydra-synth 1.4.0, WebGL1/regl), built as **composable chain elements**: every function is a native `src`, `coord`, `color`, `combine` or `combineCoord` that chains with `osc`, `noise`, `shape`, `modulate*`, `mult`, `add`, `layer` and `out`.
+
+Sibling of [hydra-scan](../hydra-scan) (`hydra-scanimate.js`: scan-processor, slit-scan, beam and phosphor instruments). It follows that project's conventions:
+- one loadable file of `setFunction` GLSL;
+- plain-float arguments, with no function-valued defaults (they break setFunction compilation);
+- one example per function;
+- releases pinned by tag on jsDelivr.
+
+## Use
+
+```js
+await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.1.0/hydra-lzx.js')   // once released
+shape(100, 0, 1.5).fold(8, () => -time * 0.3).out()
+```
+
+## Develop
+
+```sh
+node dev/serve.mjs          # → http://localhost:8788/  (every examples/*.js; ←/→ switch, c shows code)
+```
+
+The harness loads the local `hydra-lzx.js` (no cache). Examples fall back to the jsDelivr URL in the editor.
+
+## Research
+
+Local only: `research/` is in `.gitignore`.
+
+- [`research/notes/01-lzx-industries.md`](research/notes/01-lzx-industries.md): LZX's modules (Visual Cortex, Expedition, Gen3, Videomancer SDK) read as signal operators, mapped to Hydra types, with a ranked shortlist and UNTESTED GLSL sketches.
+
+## Design rules (from the research)
+
+- **Coordinates are signals.** LZX's H/V ramps carry screen position as a voltage (0.5 V = centre), and that range maps one to one onto Hydra's 0–1 colour.
+- **Per-pixel control needs a `combine` twin.** Hydra float arguments update once per frame; LZX patch cables change per pixel. Any operator whose control matters per pixel ships as `.op(x)` (`color`) plus `.opBy(chain, depth)` (`combine`).
+- Tested on hydra-synth 1.4.0:
+  - `combine` inputs can't be omitted;
+  - a `src` can take a `vec4` chain input.
+
+## Plan (ranked shortlist from the note)
+
+1. ✅ `.fold(freq, phase, spread)` + `.foldBy(cv, depth, freq, fm, spread)`: the frequency doubler in closed form ([example](examples/fold.js))
+2. `scanOsc(freq, lines, lock, shape, fps)`: sync-locked oscillators (roll and crawl)
+3. `.key(th, gain, outline)` + `.keyBy`: soft key; the fill is left to `mask`/`layer`
+4. `.hv(mode, curve)` + `.logic(chain, mode)`: analog logic
+5. `.remap(chain, amount)` + `.polar(dir, cx, cy)`: colour → absolute coordinates
+6. `scanFilter(tex, width, depth, edge, taps, vertical)`: one-sided filter along the scan line
+7. `.ribbons(lo, hi, rot, soft)`
+8. `.chromaKey(i0, q0, size, fringe)`
+9. `.toYIQ()` / `.fromYIQ()` / `.iq(turn, sat, di, dq)`
+10. `resetOsc(tex, freq, th, taps, shape, gate)`
+11. `ramps(mirror, curve, angle)`
+12. `scrolls(mode, speed, depth)`: JS helper
