@@ -13,14 +13,14 @@ shape(4, 0.3, 0.01).repeat(3, 2).rotate(() => 2 * o.x()).scale(() => 1 + 0.4 * o
   .color(1, 0.7, 0.3).out(o0)
 
 const pp = S('PP', 0.1, 1)
-osc(() => 25 + 15 * pp.x(), 0.05, 1.2).modulate(noise(2, 0.1), 0.2)
+osc(() => 2.5 + 0.5 * pp.x(), 0.05, 0.8).modulate(noise(2, 0.1), 0.2)
   .color(1, () => 0.6 + 0.4 * pp.y(), 0.8).out(o1)
 
 const c = S('C', 0.1, 0.25)
 osc(12, 0, 1.5).kaleid(4).scroll(c.x, c.y).out(o2)
 
 const rh = S('RH', 0.8, 1), r = S('R', 0.3, 1)
-noise(3, 0.1).kaleid(() => 5 + Math.round(3 * rh.x())).colorama(0.2)
+noise(3, 0.1).kaleid(() => 2 + Math.round(3 * rh.x()))
   .modulate(src(o3), () => 0.05 + 0.04 * r.x()).out(o3)
 
 render()
