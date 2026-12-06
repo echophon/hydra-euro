@@ -55,5 +55,5 @@ Local only: `research/` is in `.gitignore`.
 8. ✅ `.chromaKey(i0, q0, size, fringe)` + `hydraLzx.iqOf(r, g, b)`: Hydra's first chroma key ([example](examples/chroma-key.js))
 9. ✅ `.toYIQ()` / `.fromYIQ()` / `.iq(turn, sat, di, dq)`: luma-exact hue rotation and saturation ([example](examples/yiq.js))
 10. `resetOsc(tex, freq, th, taps, shape, gate)`
-11. ✅ `ramps(mirror, curve, angle, edge, x, y)`: H/V/angled ramps with Scrolls' wrap / mirror / blank edges ([example](examples/ramps.js))
-12. ✅ `hydraLzx.scrolls(mode, speed, depth)`: Scrolls' motion paths as per-frame `{x, y}` functions ([example](examples/scrolls.js))
+11. ✅ `ramps(mirror, curve, angle, edge, x, y)`: H/V/angled ramps with Scrolls' wrap / mirror / blank edges ([example](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js))
+12. ✅ `hydraLzx.scrolls(mode, speed, depth)`: Scrolls' motion paths as per-frame `{x, y}` functions ([example](examples/scrolls.js) · [all modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js))
