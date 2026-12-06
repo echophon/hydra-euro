@@ -64,6 +64,33 @@
  *       The same operators between two chains, per channel: 0 avg · 1 min AND ·
  *       2 max OR · 3 |a−b| XOR. Alpha = max.
  *
+ * ─── Ramps and motion ───────────────────────────────────────────────────────
+ *   ramps(mirror, curve, angle, edge, x, y)                      src
+ *       The Visual Cortex ramp generator + Angles: r = H, g = V (0 at the left / top),
+ *       b = H and V blended at a nominal angle in degrees (0 = H, 90 = V, 180 = 1 − H,
+ *       270 = 1 − V, continuous in between: Angles' fixed ratios, filled in).
+ *         mirror 1 folds H into a triangle (peak 1 at the centre), mirror 2 folds both
+ *         curve   exponent on both ramps (<1 log-like, brightens; >1 exp-like, darkens)
+ *         edge    what a ramp does past the frame, as Scrolls: 0 wrap (sawtooth) ·
+ *                 1 mirror (a canvas twice the size) · 2 blank (black)
+ *         x, y    phase offsets of the H and V ramps (Scrolls' position): patch
+ *                 hydraLzx.scrolls(…).x / .y here. Use these rather than .scroll(): Hydra's
+ *                 scroll*() and repeat*() wrap coordinates with fract() themselves, so the
+ *                 mirror and blank edges would never be reached. .scale() and .rotate()
+ *                 don't wrap, so the edge modes apply after them.
+ *       A drop-in for gradient() in front of .hv(), .polar(), .remap(), .fold(); .b() takes the
+ *       angled ramp alone.
+ *   hydraLzx.scrolls(mode, speed, depth) → { x, y }               JS helper
+ *       LZX Scrolls' motion paths as per-frame functions, for any float argument:
+ *       ramps(0, 1, 45, 1, m.x, m.y), .fold(8, m.x), .rotate(m.x). speed in cycles per second
+ *       (a number or () => …), depth = amplitude (default 0.5). x and y are centred on 0.
+ *         'H' 'V' 'HV'  linear drift (sawtooth from −depth to +depth)
+ *         'O'   orbit: cosine / sine, x scaled by height/width so it's round on screen
+ *         'PP'  bounce: triangle in x, sine in y (the "DVD logo")
+ *         'C'   a square path with slow-out / slow-in at each corner (slewed trapezoid)
+ *         'J'   polar: an orbit whose radius breathes (a rosette)
+ *         'R'   random, smoothly interpolated · 'RH' random, held (sample and hold)
+ *
  * ─── Coordinates as signals ─────────────────────────────────────────────────
  *   <chain>.remap(coords, amount)                                combineCoord
  *       Reads the chain at the *absolute* position given by the coords chain's (r, g):
@@ -265,6 +292,32 @@
       return vec4(o, max(_c0.a, _c1.a));`,
   })
 
+  // ─── ramps (Visual Cortex + Angles) ───────────────────────────────────────
+  setFunction({
+    name: 'ramps',
+    type: 'src',
+    inputs: [
+      { type: 'float', name: 'mirror', default: 0 },
+      { type: 'float', name: 'curve', default: 1 },
+      { type: 'float', name: 'angle', default: 45 },
+      { type: 'float', name: 'edge', default: 0 },
+      { type: 'float', name: 'x', default: 0 },
+      { type: 'float', name: 'y', default: 0 },
+    ],
+    glsl: `
+      vec2 p = _st + vec2(x, y);
+      vec2 w = edge < 0.5 ? fract(p) : edge < 1.5 ? 1.0 - abs(1.0 - mod(p, 2.0)) : clamp(p, 0.0, 1.0);
+      float inside = edge > 1.5 ? step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0) : 1.0;
+      if (mirror > 0.5) w.x = 1.0 - abs(1.0 - 2.0 * w.x);
+      if (mirror > 1.5) w.y = 1.0 - abs(1.0 - 2.0 * w.y);
+      w = pow(w, vec2(max(curve, 0.01)));
+      float a = mod(angle, 360.0) / 90.0, q = floor(a), t = a - q;
+      vec4 P = vec4(w.x, w.y, 1.0 - w.x, 1.0 - w.y);   // H, V, ~H, ~V (Angles' A B C D)
+      float m0 = q < 0.5 ? P.x : q < 1.5 ? P.y : q < 2.5 ? P.z : P.w;
+      float m1 = q < 0.5 ? P.y : q < 1.5 ? P.z : q < 2.5 ? P.w : P.x;
+      return vec4(vec3(w, mix(m0, m1, t)) * inside, 1.0);`,
+  })
+
   // ─── remap / polar ────────────────────────────────────────────────────────
   setFunction({
     name: 'remap',
@@ -371,6 +424,47 @@
 
   const iqOf = (r, g, b) => [0.596 * r - 0.274 * g - 0.322 * b, 0.211 * r - 0.523 * g + 0.312 * b]
 
-  G.hydraLzx = { version: VERSION, iqOf }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey`)
+  // ─── scrolls (LZX Scrolls motion paths) ───────────────────────────────────
+  const tri = (u) => 1 - Math.abs(1 - 2 * fract(u)) // 0 → 1 → 0, period 1
+  const ease = (u) => u * u * (3 - 2 * u)
+  // Smooth-cornered square loop, phase u in [0,1): each quarter eases one coordinate across
+  const squarePath = (u) => {
+    const k = Math.floor(fract(u) * 4), e = ease(fract(u) * 4 - k)
+    return [[e, 0], [1, e], [1 - e, 1], [0, 1 - e]][k]
+  }
+  // Seeded value noise (one random value per integer, per channel)
+  const hash = (n, seed) => fract(Math.sin(n * 127.1 + seed * 311.7) * 43758.5453)
+  const vnoise = (u, seed, held) => {
+    const i = Math.floor(u), f = u - i
+    return held ? hash(i, seed) : hash(i, seed) + (hash(i + 1, seed) - hash(i, seed)) * ease(f)
+  }
+
+  const PATHS = {
+    H: (u) => [2 * fract(u) - 1, 0],
+    V: (u) => [0, 2 * fract(u) - 1],
+    HV: (u) => [2 * fract(u) - 1, 2 * fract(u) - 1],
+    O: (u) => [Math.cos(2 * Math.PI * u) * (G.height / G.width), Math.sin(2 * Math.PI * u)],
+    PP: (u) => [2 * tri(u) - 1, Math.sin(2 * Math.PI * u * 0.618)],
+    C: (u) => squarePath(u).map((v) => 2 * v - 1),
+    J: (u) => {
+      const r = 0.6 + 0.4 * Math.cos(2 * Math.PI * u * 5)
+      return [r * Math.cos(2 * Math.PI * u) * (G.height / G.width), r * Math.sin(2 * Math.PI * u)]
+    },
+    R: (u) => [2 * vnoise(u, 1, false) - 1, 2 * vnoise(u, 2, false) - 1],
+    RH: (u) => [2 * vnoise(u, 1, true) - 1, 2 * vnoise(u, 2, true) - 1],
+  }
+
+  const scrolls = (mode = 'O', speed = 0.1, depth = 0.5) => {
+    const path = PATHS[String(mode).toUpperCase()]
+    if (!path) fail(`scrolls: unknown mode '${mode}' (one of ${Object.keys(PATHS).join(' ')})`)
+    // Hydra may pass ({ time }) to argument functions; fall back to the global clock.
+    const at = (props, k) => {
+      const t = props && typeof props.time === 'number' ? props.time : G.time
+      return val(depth) * path(val(speed) * t)[k]
+    }
+    return { x: (props) => at(props, 0), y: (props) => at(props, 1) }
+  }
+
+  G.hydraLzx = { version: VERSION, iqOf, scrolls }
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps · hydraLzx.scrolls`)
 })()
