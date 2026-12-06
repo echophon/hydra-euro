@@ -11,9 +11,11 @@ Sibling of [hydra-scan](../hydra-scan) (`hydra-scanimate.js`: scan-processor, sl
 ## Use
 
 ```js
-await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.1.0/hydra-lzx.js')   // once released
+await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
 shape(100, 0, 1.5).fold(8, () => -time * 0.3).out()
 ```
+
+Always load a **tagged** URL (`@vX.Y.Z`). jsDelivr serves a tag's file unchanged forever. Branch URLs (`@main`, or none) are cached for hours by jsDelivr and then by the browser, so after an update they can serve an older file that lacks newer functions. That shows up as `TypeError: ….key is not a function`. Check what you got with `hydraLzx.version`.
 
 ## Develop
 
@@ -36,7 +38,9 @@ Local only: `research/` is in `.gitignore`.
 - Tested on hydra-synth 1.4.0:
   - `combine` inputs can't be omitted;
   - a `src` can take a `vec4` chain input;
-  - `_st.y` is 0 at the **top** of the screen, so scan lines count down from `_st.y = 0`.
+  - `_st.y` is 0 at the **top** of the screen, so scan lines count down from `_st.y = 0`;
+  - combine functions such as `mult`/`add` take a chain, not a number: `.mult(0.5)` throws "Arguments must be a texture or GlslSource" (use `.color(.5, .5, .5)`);
+  - aspect: `gradient().scale(1, () => height / width, 1)` makes a square ramp pair on a wide frame.
 
 ## Plan (ranked shortlist from the note)
 
@@ -44,7 +48,7 @@ Local only: `research/` is in `.gitignore`.
 2. ✅ `scanOsc(freq, lines, lock, shape, fps)`: sync-locked oscillators, free / H-locked / V-locked; the crawl is exact in JS ([example](examples/scan-osc.js))
 3. ✅ `.key(th, gain, outline)` + `.keyBy(cv, th, gain, depth, outline)`: Doorway soft key; the fill is left to `mask`/`layer` ([example](examples/key.js))
 4. ✅ `.hv(mode, curve)` + `.logic(chain, mode)`: DSG3 analog logic, AND/OR/XOR/avg ([example](examples/hv.js))
-5. `.remap(chain, amount)` + `.polar(dir, cx, cy)`: colour → absolute coordinates
+5. ✅ `.remap(coords, amount)` + `.polar(dir, cx, cy)`: colour → absolute coordinates; cartesian ↔ polar ([example](examples/remap.js))
 6. `scanFilter(tex, width, depth, edge, taps, vertical)`: one-sided filter along the scan line
 7. `.ribbons(lo, hi, rot, soft)`
 8. `.chromaKey(i0, q0, size, fringe)`

@@ -5,7 +5,7 @@
 //   gradient() carries x in r and y in g, so gradient().hv() is a shape signal for .key / .fold
 //   o0 one shape on a 2×2 grid, mode cycling · o1 rotated and folded: concentric squares
 //   o2 logic AND: stripes only inside a triangle · o3 noise-warped ramps → a breathing shape
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.1.0/hydra-lzx.js')
+await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
 
 // A 2×2 grid of ramp pairs (repeat) gives four copies of one shape. mode steps every 2 s
 // (diamond → cross → square → X) and curve breathes around 2 (circle-ish in mode 0).

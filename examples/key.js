@@ -4,7 +4,7 @@
 //   Output vec4(k): the fill is Hydra's own compositing, fg.mask(k) or bg.layer(fg.mask(k))
 //   o0 topographic lines (fold → key outline) · o1 a gain sweep, soft ↔ hard
 //   o2 keyBy: a noise CV moves the threshold · o3 keyed fill, outline and an inverted key, layered
-await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.1.0/hydra-lzx.js')
+await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
 
 // fold makes iso-brightness rings; the outline key turns each into a thin contour line
 noise(2, 0.05).fold(3, () => time * 0.05).key(0.5, 14, 1).color(0.4, 1, 0.6).out(o0)
