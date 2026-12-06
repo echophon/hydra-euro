@@ -8,9 +8,9 @@ await loadScript(window.HYDRA_LZX_URL || 'https://cdn.jsdelivr.net/gh/echophon/h
 
 osc(20, 0.05, 1.2).modulate(ramps(2, 2), () => 0.3 * Math.sin(time * 0.4)).out(o0)
 
-ramps(1, 1, 45).kaleid(6).rotate(() => time * 0.1).b().posterize(6, 1).colorama(() => time * 0.02).out(o1)
+ramps(1, 1, 45).kaleid(2).rotate(() => time * 0.1).b().posterize(60, 1).mult(o0,8.5).out(o1)
 
-ramps(1, 1, 0).diff(ramps(0, 1, 90).rotate(() => 0.3 * Math.sin(time * 0.2)))
+ramps(1, 1, 0).diff(ramps(0, 1, 90).rotate(() => 0.3 * Math.sin(time * 0.2)).scale(1.3))
   .mult(osc(40, 0.05, 1)).out(o2)
 
 ramps(0, 1, 30, 1).modulateScale(osc(4, 0.05), 0.6).pixelate(48, 27).fold(2, () => time * 0.1)

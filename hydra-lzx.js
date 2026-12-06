@@ -42,6 +42,36 @@
  *       A source like osc: per-pixel FM is .modulateScrollX(chain, amt) (DWO3's linear FM),
  *       and Prismatic Ray's pedestal/multiply/gain is .brightness()/.contrast()/.thresh().
  *
+ *   resetOsc(tex, freq, th, taps, shape, gate)                   src (reads an output)
+ *       An oscillator hard-synced by a picture (Prismatic Ray / DWO3 / VWG reset). Along
+ *       each scan line, every rising crossing of tex's luma through th restarts the wave,
+ *       so the waveform starts fresh at every left edge of every shape. freq is in cycles
+ *       per frame width. With no edge to the left, the line start is the reset (H-locked).
+ *       gate 1 holds the output at 0 while the sync image is above th (VWG gate mode).
+ *       The search looks up to `taps` steps left (≤ 64, spanning the line so far), then
+ *       bisects the bracketing step 6 times, so a hard edge is found to 1/64 of a step:
+ *       ≤ taps + 6 reads. shape: 0 sine · 1 triangle · 2 saw · 3 square, all 0 at reset.
+ *       tex is a rendered output or source: shape(4).out(o1); resetOsc(o1, 30).out(o0).
+ *       The result chains like osc: .fold(), .key(), .modulateScrollX(), .color().
+ *       Along a nearly horizontal anti-aliased edge the sync luma hovers at th, so resets
+ *       can flicker into a dotted line on that row, as with an analog comparator. A harder
+ *       sync image (shape smoothing ≈ 0, or .thresh()) reduces it.
+ *
+ * ─── Filters ─────────────────────────────────────────────────────────────────
+ *   scanFilter(tex, width, depth, edge, dry, taps, vertical)     src (reads an output)
+ *       The Contour / Curtain filter: a causal low-pass along the scan line. Each pixel
+ *       sees an exponentially weighted past of its own line (time constant `width`, as
+ *       a fraction of the frame width), sampled with `taps` taps (≤ 32) over 3·width.
+ *       Off the left edge is blanking (black). HP = x − LP, and edge picks what is added:
+ *         0 HP, raw and bipolar · 1 |HP| (both edges) · 2 rising only · 3 falling only
+ *       out = dry·x + depth·edge-signal. dry 1 + depth > 0 sharpens / adds edge glow;
+ *       edge 0 + depth −1 is the low-pass itself: the analog "smear to the right";
+ *       dry 0 gives the edge signal alone (edge 0 is bipolar inside a chain: add
+ *       .brightness(0.5) to see it). vertical 1 filters downward instead, which analog
+ *       hardware couldn't do without a frame buffer.
+ *       tex is a rendered output or source; follow with .fold(), .key(), .colorize().
+ *       Sabattier + Mackie lines: src(s0).fold(1.5).out(o1); scanFilter(o1, .005, 2, 1, 1).out()
+ *
  * ─── Keys and logic ──────────────────────────────────────────────────────────
  *   <chain>.key(th, gain, outline)                               color
  *       The Doorway linear key: k = clamp(½ + gain·(luma − th)). gain 1 is fully soft,
@@ -229,6 +259,88 @@
     }
     return G._lzxScanOsc(freq, lines, lock, shape, crawl)
   }
+
+  // Default texture for sampler inputs: Hydra's first output
+  const H = G.hydraSynth || G._hydra
+  const out0 = (H && H.o && H.o[0]) || G.o0
+
+  // ─── resetOsc (Prismatic Ray / DWO3 reset by an image) ────────────────────
+  setFunction({
+    name: 'resetOsc',
+    type: 'src',
+    inputs: [
+      { type: 'sampler2D', name: 'tex', default: out0 },
+      { type: 'float', name: 'freq', default: 20 },
+      { type: 'float', name: 'th', default: 0.5 },
+      { type: 'float', name: 'taps', default: 32 },
+      { type: 'float', name: 'shape', default: 0 },
+      { type: 'float', name: 'gate', default: 0 },
+    ],
+    glsl: `
+      const vec3 LW = vec3(0.299, 0.587, 0.114);
+      float K = clamp(floor(taps), 1.0, 64.0);
+      float dx = max(_st.x / K, 1.0 / resolution.x);
+      float here = dot(texture2D(tex, _st).rgb, LW);
+      float prev = here, dist = _st.x;       // no edge: reset at the line start (H-locked)
+      for (int k = 1; k <= 64; k++) {
+        if (float(k) > K || float(k) * dx > _st.x + 1e-6) break;
+        float x1 = _st.x - float(k) * dx;
+        float l = dot(texture2D(tex, vec2(x1, _st.y)).rgb, LW);
+        if (l < th && prev >= th) {
+          // the crossing is in [x1, x1 + dx]: below th at a, at/above th at b. Bisect.
+          float a = x1, b = x1 + dx;
+          for (int j = 0; j < 6; j++) {
+            float m = 0.5 * (a + b);
+            if (dot(texture2D(tex, vec2(m, _st.y)).rgb, LW) < th) a = m; else b = m;
+          }
+          dist = _st.x - 0.5 * (a + b);
+          break;
+        }
+        prev = l;
+      }
+      float ph = fract(freq * dist);
+      float w = shape < 0.5 ? 0.5 - 0.5 * cos(6.2831853 * ph)
+              : shape < 1.5 ? 1.0 - abs(1.0 - 2.0 * ph)
+              : shape < 2.5 ? ph
+              : step(0.5, ph);
+      if (gate > 0.5 && here >= th) w = 0.0;
+      return vec4(vec3(w), 1.0);`,
+  })
+
+  // ─── scanFilter (Contour / Curtain) ───────────────────────────────────────
+  setFunction({
+    name: 'scanFilter',
+    type: 'src',
+    inputs: [
+      { type: 'sampler2D', name: 'tex', default: out0 },
+      { type: 'float', name: 'width', default: 0.02 },
+      { type: 'float', name: 'depth', default: 1 },
+      { type: 'float', name: 'edge', default: 1 },
+      { type: 'float', name: 'dry', default: 1 },
+      { type: 'float', name: 'taps', default: 12 },
+      { type: 'float', name: 'vertical', default: 0 },
+    ],
+    glsl: `
+      // "earlier on the beam": left along the line, or up (Hydra's _st.y is 0 at the top)
+      vec2 dir = vertical > 0.5 ? vec2(0.0, -1.0) : vec2(-1.0, 0.0);
+      float K = clamp(floor(taps), 1.0, 32.0);
+      float wd = max(width, 1e-4);
+      float d = max(3.0 * wd / K, 1.0 / resolution.x);
+      vec4 x0 = texture2D(tex, _st);
+      vec3 acc = x0.rgb;
+      float ws = 1.0;
+      for (int k = 1; k <= 32; k++) {
+        if (float(k) > K) break;
+        vec2 p = _st + dir * d * float(k);
+        float w = exp(-float(k) * d / wd);
+        vec3 sm = (p.x < 0.0 || p.y < 0.0) ? vec3(0.0) : texture2D(tex, p).rgb; // blanking is black
+        acc += w * sm;
+        ws += w;
+      }
+      vec3 hp = x0.rgb - acc / ws;
+      vec3 e = edge < 0.5 ? hp : edge < 1.5 ? abs(hp) : edge < 2.5 ? max(hp, 0.0) : max(-hp, 0.0);
+      return vec4(dry * x0.rgb + depth * e, x0.a);`,
+  })
 
   // ─── key / keyBy ──────────────────────────────────────────────────────────
   const KEY_BODY = `
@@ -466,5 +578,5 @@
   }
 
   G.hydraLzx = { version: VERSION, iqOf, scrolls }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps · hydraLzx.scrolls`)
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps · hydraLzx.scrolls`)
 })()
