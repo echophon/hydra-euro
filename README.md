@@ -35,14 +35,15 @@ Local only: `research/` is in `.gitignore`.
 - **Per-pixel control needs a `combine` twin.** Hydra float arguments update once per frame; LZX patch cables change per pixel. Any operator whose control matters per pixel ships as `.op(x)` (`color`) plus `.opBy(chain, depth)` (`combine`).
 - Tested on hydra-synth 1.4.0:
   - `combine` inputs can't be omitted;
-  - a `src` can take a `vec4` chain input.
+  - a `src` can take a `vec4` chain input;
+  - `_st.y` is 0 at the **top** of the screen, so scan lines count down from `_st.y = 0`.
 
 ## Plan (ranked shortlist from the note)
 
 1. ✅ `.fold(freq, phase, spread)` + `.foldBy(cv, depth, freq, fm, spread)`: the frequency doubler in closed form ([example](examples/fold.js))
-2. `scanOsc(freq, lines, lock, shape, fps)`: sync-locked oscillators (roll and crawl)
-3. `.key(th, gain, outline)` + `.keyBy`: soft key; the fill is left to `mask`/`layer`
-4. `.hv(mode, curve)` + `.logic(chain, mode)`: analog logic
+2. ✅ `scanOsc(freq, lines, lock, shape, fps)`: sync-locked oscillators, free / H-locked / V-locked; the crawl is exact in JS ([example](examples/scan-osc.js))
+3. ✅ `.key(th, gain, outline)` + `.keyBy(cv, th, gain, depth, outline)`: Doorway soft key; the fill is left to `mask`/`layer` ([example](examples/key.js))
+4. ✅ `.hv(mode, curve)` + `.logic(chain, mode)`: DSG3 analog logic, AND/OR/XOR/avg ([example](examples/hv.js))
 5. `.remap(chain, amount)` + `.polar(dir, cx, cy)`: colour → absolute coordinates
 6. `scanFilter(tex, width, depth, edge, taps, vertical)`: one-sided filter along the scan line
 7. `.ribbons(lo, hi, rot, soft)`
