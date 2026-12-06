@@ -81,6 +81,29 @@
  *       ellipses; for true circles, scale x first: gradient().scale(1, () => height / width, 1).
  *       Angle runs clockwise on screen (Hydra's y points down) and wraps at 9 o'clock.
  *
+ * ─── Colour ──────────────────────────────────────────────────────────────────
+ *   <chain>.ribbons(lo, hi, rot, soft)                           color
+ *       The Ribbons 3-bit digitizer with the Octal sequencer's rotation. Luma between lo and
+ *       hi is cut into 8 bands; the band index, rotated by rot (mod 8), is written out as
+ *       bits: R = fours, G = twos, B = ones, the "instant colour bar effect". Alpha is the
+ *       window key (1 inside lo…hi). soft 0 gives hard bands; up to 1 blends each band
+ *       into the next. A .fold() before it multiplies the bands.
+ *   <chain>.toYIQ()  /  <chain>.fromYIQ()                        color
+ *       NTSC YIQ, as LZX Swatch: (Y, I + ½, Q + ½) in r, g, b, unipolar so it survives an
+ *       8-bit buffer. Process luma and chroma separately in between: .r() is luma alone;
+ *       .toYIQ().fold(3).fromYIQ() folds all three. fromYIQ is the exact inverse.
+ *   <chain>.iq(turn, sat, di, dq)                                color
+ *       Rotates chroma by `turn` (in turns), scales it by sat, and offsets it by (di, dq),
+ *       keeping luma Y exact. Unlike hue() (HSV), a hue cycle doesn't change brightness.
+ *   <chain>.chromaKey(i0, q0, size, fringe)                      color
+ *       Polar Fringe: a soft square window around (i0, q0) in the IQ plane; selected colours
+ *       get alpha 0, so bg.layer(fg.chromaKey()) is a green screen. Defaults target pure
+ *       green (−0.274, −0.523); size is the window's half-width and fringe its soft edge.
+ *       rgb passes through, and alpha is multiplied. I and Q scale with brightness, so aim the
+ *       key at the real screen colour: .chromaKey(...hydraLzx.iqOf(0.1, 0.75, 0.15), 0.1, 0.05).
+ *   hydraLzx.iqOf(r, g, b) → [i, q]                              JS helper
+ *       The chroma of an RGB colour (0–1), for chromaKey's (i0, q0) or iq's (di, dq).
+ *
  * Load in the editor (served by jsDelivr from a tagged GitHub release):
  *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-lzx@v0.2.0/hydra-lzx.js')
  * loadScript resolves even when the URL fails to load, so check that
@@ -268,6 +291,86 @@
       return vec4(vec2(cx, cy) + 0.5 * _c0.r * vec2(cos(a), sin(a)), _c0.b, _c0.a);`,
   })
 
-  G.hydraLzx = { version: VERSION }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic .remap .polar`)
+  // ─── ribbons (Ribbons + Octal sequencer) ──────────────────────────────────
+  setFunction({
+    name: 'ribbons',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'lo', default: 0 },
+      { type: 'float', name: 'hi', default: 1 },
+      { type: 'float', name: 'rot', default: 0 },
+      { type: 'float', name: 'soft', default: 0 },
+    ],
+    glsl: `
+      float l = dot(_c0.rgb, vec3(0.299, 0.587, 0.114));
+      float u = clamp((l - lo) / max(hi - lo, 1e-4), 0.0, 0.99999) * 8.0;
+      float q = floor(u), f = u - q;
+      float a = mod(q + floor(rot), 8.0), b = mod(a + 1.0, 8.0);
+      vec3 b0 = vec3(floor(a / 4.0), mod(floor(a / 2.0), 2.0), mod(a, 2.0));
+      vec3 b1 = vec3(floor(b / 4.0), mod(floor(b / 2.0), 2.0), mod(b, 2.0));
+      vec3 c = soft > 0.0 ? mix(b0, b1, smoothstep(1.0 - soft, 1.0, f)) : b0;
+      return vec4(c, step(lo, l) * step(l, hi));`,
+  })
+
+  // ─── YIQ (Swatch) ─────────────────────────────────────────────────────────
+  // NTSC forward matrix; the inverse is computed exactly (not the rounded textbook one)
+  const TO_IQ = `
+      vec3 c = _c0.rgb;
+      float Y = dot(c, vec3(0.299, 0.587, 0.114));
+      vec2 iq = vec2(dot(c, vec3(0.596, -0.274, -0.322)), dot(c, vec3(0.211, -0.523, 0.312)));`
+  const FROM_IQ = (Y, I, Q) =>
+    `vec3(${Y} + 0.956171 * ${I} + 0.621433 * ${Q}, ${Y} - 0.272689 * ${I} - 0.646813 * ${Q}, ${Y} - 1.103744 * ${I} + 1.700623 * ${Q})`
+
+  setFunction({
+    name: 'toYIQ',
+    type: 'color',
+    inputs: [],
+    glsl: TO_IQ + `
+      return vec4(Y, iq + 0.5, _c0.a);`,
+  })
+
+  setFunction({
+    name: 'fromYIQ',
+    type: 'color',
+    inputs: [],
+    glsl: `
+      float Y = _c0.r, I = _c0.g - 0.5, Q = _c0.b - 0.5;
+      return vec4(${FROM_IQ('Y', 'I', 'Q')}, _c0.a);`,
+  })
+
+  setFunction({
+    name: 'iq',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'turn', default: 0 },
+      { type: 'float', name: 'sat', default: 1 },
+      { type: 'float', name: 'di', default: 0 },
+      { type: 'float', name: 'dq', default: 0 },
+    ],
+    glsl: TO_IQ + `
+      float a = 6.2831853 * turn, ca = cos(a), sa = sin(a);
+      iq = sat * vec2(ca * iq.x - sa * iq.y, sa * iq.x + ca * iq.y) + vec2(di, dq);
+      return vec4(${FROM_IQ('Y', 'iq.x', 'iq.y')}, _c0.a);`,
+  })
+
+  // ─── chromaKey (Polar Fringe) ─────────────────────────────────────────────
+  setFunction({
+    name: 'chromaKey',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'i0', default: -0.274 },
+      { type: 'float', name: 'q0', default: -0.523 },
+      { type: 'float', name: 'size', default: 0.2 },
+      { type: 'float', name: 'fringe', default: 0.1 },
+    ],
+    glsl: TO_IQ + `
+      vec2 d = abs(iq - vec2(i0, q0));
+      float k = clamp((size - max(d.x, d.y)) / max(fringe, 1e-3) + 0.5, 0.0, 1.0);
+      return vec4(c, _c0.a * (1.0 - k));`,
+  })
+
+  const iqOf = (r, g, b) => [0.596 * r - 0.274 * g - 0.322 * b, 0.211 * r - 0.523 * g + 0.312 * b]
+
+  G.hydraLzx = { version: VERSION, iqOf }
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey`)
 })()
