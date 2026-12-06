@@ -40,7 +40,8 @@ Local only: `research/` is in `.gitignore`.
   - a `src` can take a `vec4` chain input;
   - `_st.y` is 0 at the **top** of the screen, so scan lines count down from `_st.y = 0`;
   - combine functions such as `mult`/`add` take a chain, not a number: `.mult(0.5)` throws "Arguments must be a texture or GlslSource" (use `.color(.5, .5, .5)`);
-  - aspect: `gradient().scale(1, () => height / width, 1)` makes a square ramp pair on a wide frame.
+  - aspect: `gradient().scale(1, () => height / width, 1)` makes a square ramp pair on a wide frame;
+  - `scroll*()` and `repeat*()` wrap coordinates with `fract()`, but `scale()` and `rotate()` don't. So ramps' mirror and blank edges are reached through its own `x, y` offsets or after `.scale()`/`.rotate()`, never after `.scroll()`.
 
 ## Plan (ranked shortlist from the note)
 
@@ -54,5 +55,5 @@ Local only: `research/` is in `.gitignore`.
 8. ✅ `.chromaKey(i0, q0, size, fringe)` + `hydraLzx.iqOf(r, g, b)`: Hydra's first chroma key ([example](examples/chroma-key.js))
 9. ✅ `.toYIQ()` / `.fromYIQ()` / `.iq(turn, sat, di, dq)`: luma-exact hue rotation and saturation ([example](examples/yiq.js))
 10. `resetOsc(tex, freq, th, taps, shape, gate)`
-11. `ramps(mirror, curve, angle)`
-12. `scrolls(mode, speed, depth)`: JS helper
+11. ✅ `ramps(mirror, curve, angle, edge, x, y)`: H/V/angled ramps with Scrolls' wrap / mirror / blank edges ([example](examples/ramps.js))
+12. ✅ `hydraLzx.scrolls(mode, speed, depth)`: Scrolls' motion paths as per-frame `{x, y}` functions ([example](examples/scrolls.js))
