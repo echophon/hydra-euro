@@ -50,9 +50,9 @@ Local only: `research/` is in `.gitignore`.
 4. ✅ `.hv(mode, curve)` + `.logic(chain, mode)`: DSG3 analog logic, AND/OR/XOR/avg ([example](examples/hv.js))
 5. ✅ `.remap(coords, amount)` + `.polar(dir, cx, cy)`: colour → absolute coordinates; cartesian ↔ polar ([example](examples/remap.js))
 6. `scanFilter(tex, width, depth, edge, taps, vertical)`: one-sided filter along the scan line
-7. `.ribbons(lo, hi, rot, soft)`
-8. `.chromaKey(i0, q0, size, fringe)`
-9. `.toYIQ()` / `.fromYIQ()` / `.iq(turn, sat, di, dq)`
+7. ✅ `.ribbons(lo, hi, rot, soft)`: 3-bit band coding, R/G/B = bits, window key → alpha ([example](examples/ribbons.js))
+8. ✅ `.chromaKey(i0, q0, size, fringe)` + `hydraLzx.iqOf(r, g, b)`: Hydra's first chroma key ([example](examples/chroma-key.js))
+9. ✅ `.toYIQ()` / `.fromYIQ()` / `.iq(turn, sat, di, dq)`: luma-exact hue rotation and saturation ([example](examples/yiq.js))
 10. `resetOsc(tex, freq, th, taps, shape, gate)`
 11. `ramps(mirror, curve, angle)`
 12. `scrolls(mode, speed, depth)`: JS helper
