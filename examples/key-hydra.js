@@ -3,7 +3,7 @@
 //   o1 layer(): a keyed osc composited over a gradient by the key's alpha
 //   o2 an outline key, warped by modulate(), XORed with an osc via diff()
 //   o3 feedback: a keyed ring outline zooms and turns through src(o3)
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 osc(30, 0.1, 1).mask(noise(3, 0.1).key(0.3, 10)).out(o0)
 

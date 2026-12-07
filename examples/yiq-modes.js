@@ -3,7 +3,7 @@
 //   o1 sat sweeping 2 → 0 (grey) → −2 (complementary)
 //   o2 (di, dq): a grey ramp tinted by an offset circling the IQ plane
 //   o3 toYIQ raw: r = Y (luma), g = I + ½, b = Q + ½ (mid-grey means no chroma)
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 const scene = () => osc(8, 0.05, 1.5).modulate(noise(2, 0.1), 0.15)
 

@@ -11,7 +11,7 @@ Sibling of [hydra-scan](../hydra-scan) (`hydra-scanimate.js`: scan-processor, sl
 ## Use
 
 ```js
-await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 shape(100, 0, 1.5).fold(8, () => -time * 0.3).out()
 ```
 
@@ -47,6 +47,17 @@ Each example uses all four outputs (o0–o3), and its header comment says what e
 | `resetOsc` | [overview](examples/reset-osc.js) · [modes](examples/reset-osc-modes.js) · [with Hydra built-ins](examples/reset-osc-hydra.js) |
 | `ramps` | [overview](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js) |
 | `hydraEuro.scrolls` | [overview](examples/scrolls.js) · [modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js) |
+| `.lumaHue` | [overview](examples/luma-hue.js) · [modes](examples/luma-hue-modes.js) · [with Hydra built-ins](examples/luma-hue-hydra.js) |
+| `.compose` | [overview](examples/compose.js) · [modes](examples/compose-modes.js) · [with Hydra built-ins](examples/compose-hydra.js) |
+| `.bits` / `.alu` | [overview](examples/bits.js) · [modes](examples/bits-modes.js) · [with Hydra built-ins](examples/bits-hydra.js) |
+| `.wrapShift` / `.wrapShiftBy` | [overview](examples/wrap-shift.js) · [modes](examples/wrap-shift-modes.js) · [with Hydra built-ins](examples/wrap-shift-hydra.js) |
+| `.lineScramble` / `.lineScrambleColor` | [overview](examples/line-scramble.js) · [modes](examples/line-scramble-modes.js) · [with Hydra built-ins](examples/line-scramble-hydra.js) |
+| `.waveshape` | [overview](examples/waveshape.js) · [modes](examples/waveshape-modes.js) · [with Hydra built-ins](examples/waveshape-hydra.js) |
+| `howlround` | [overview](examples/howlround.js) · [modes](examples/howlround-modes.js) · [with Hydra built-ins](examples/howlround-hydra.js) |
+| `scanEnhance` | [overview](examples/scan-enhance.js) · [modes](examples/scan-enhance-modes.js) · [with Hydra built-ins](examples/scan-enhance-hydra.js) |
+| `.procBy` | [overview](examples/proc-by.js) · [modes](examples/proc-by-modes.js) · [with Hydra built-ins](examples/proc-by-hydra.js) |
+| `meshWarp` | [overview](examples/mesh-warp.js) · [modes](examples/mesh-warp-modes.js) · [with Hydra built-ins](examples/mesh-warp-hydra.js) |
+| `hydraEuro.accum` | [overview](examples/accum.js) · [modes](examples/accum-modes.js) · [with Hydra built-ins](examples/accum-hydra.js) |
 
 ## Research
 
@@ -66,7 +77,13 @@ Local only: `research/` is in `.gitignore`.
   - aspect: `gradient().scale(1, () => height / width, 1)` makes a square ramp pair on a wide frame;
   - `add()` sums alpha too: `solid(…).add(noise().color(r, g, b))` has alpha 2, which halves a key's effect. Pass 0 as `color()`'s alpha;
   - `ribbons` codes every pixel, and only its alpha marks the lo…hi window, so composite it with `layer()`, not `add()`;
-  - `scroll*()` and `repeat*()` wrap coordinates with `fract()`, but `scale()` and `rotate()` don't. So ramps' mirror and blank edges are reached through its own `x, y` offsets or after `.scale()`/`.rotate()`, never after `.scroll()`.
+  - `scroll*()` and `repeat*()` wrap coordinates with `fract()`, but `scale()` and `rotate()` don't. So ramps' mirror and blank edges are reached through its own `x, y` offsets or after `.scale()`/`.rotate()`, never after `.scroll()`;
+  - a raw `texture2D` read of an output **clamps** at the edges; `src()` wraps only because it applies `fract()`. Sampler functions here choose explicitly: `meshWarp` and `howlround` wrap like `src()`, `scanFilter`/`scanEnhance` treat off-frame as black blanking;
+  - a chain passed where a float argument is expected fails silently (the output just stops updating), for built-ins too: `osc(solid(10))`. Per-pixel control goes through a `…By` combine twin;
+  - `kaleid()` folds around the top-left corner without re-centring, so a sparse, centred source (a `howlround` fan) can come out black; space-filling sources are fine.
+- **Composition is premultiplied on black.** `compose` treats its inputs as straight colour and outputs the composite over black with alpha = coverage. Hard alpha keys (`.key(…, 64)`) recompose cleanly, in nests and in feedback; luma keys re-key by brightness each pass.
+- **Feedback stability.** Any gain inside a loop compounds: `scanEnhance`'s peaking needs (1 + ring)·(1 − new-input share) < 1; `howlround`'s total gain is inject·(1 − decay^taps)/(1 − decay). Clip with a max (`.logic(…, 2)`) rather than `.add()` to insert a figure without piling up to white.
+- **Speeds that change need an integral.** `() => time * speed()` jumps whenever `speed` changes; `hydraEuro.accum(speed)` integrates once per frame.
 
 ## Plan (ranked shortlist from the note)
 
@@ -82,3 +99,18 @@ Local only: `research/` is in `.gitignore`.
 10. ✅ `resetOsc(tex, freq, th, taps, shape, gate)`: an oscillator reset by an image's rising edges, with gate mode ([example](examples/reset-osc.js))
 11. ✅ `ramps(mirror, curve, angle, edge, x, y)`: H/V/angled ramps with a scroll generator's wrap / mirror / blank edges ([example](examples/ramps.js) · [modes](examples/ramps-modes.js) · [with Hydra built-ins](examples/ramps-hydra.js))
 12. ✅ `hydraEuro.scrolls(mode, speed, depth)`: scroll-generator motion paths as per-frame `{x, y}` functions ([example](examples/scrolls.js) · [all modes](examples/scrolls-modes.js) · [with Hydra built-ins](examples/scrolls-hydra.js))
+
+### v0.4.0 (second research note: compositing, 3-bit logic, line effects)
+
+13. ✅ `.lumaHue(hue, spread, sat, colorize)`: luma-to-hue colorizer, luma-exact; extends `.iq` ([example](examples/luma-hue.js))
+14. ✅ `.compose(B, mode, key)`: all 12 Porter-Duff modes with luma or alpha keys; Hydra had `layer` and `mask` ([example](examples/compose.js))
+15. ✅ `.bits(order, op, mask)` + `.alu(B, op)`: 3-bit digitizer with bit reordering and masks; 3-bit ALU between chains ([example](examples/bits.js))
+16. ✅ `.wrapShift(shift, logic)` + `.wrapShiftBy(cv, shift, depth, logic)`: the wrap-around value operator, comparators and their AND/OR/XOR ([example](examples/wrap-shift.js))
+17. ✅ `.lineScramble(mode, depth, decode, seed, lines)` + `.lineScrambleColor(…)`: per-line hashed cut-and-rotate, shear and line delay, with a matching colour error ([example](examples/line-scramble.js))
+18. ✅ `.waveshape(mode, gain)`: sine/antisine, exp/log, trapezoid/antitrapezoid, asymmetric fold, curve ([example](examples/waveshape.js))
+19. ✅ `howlround(tex, zoom, decay, inject, drift, shift, taps, lines)`: line-to-line feedback within a frame ([example](examples/howlround.js))
+20. ✅ `scanEnhance(tex, enhance, ring, bias, smear, blowout, width, taps)`: overdriven enhancer: peaking, drive, soft clip, streaking highlights; extends `scanFilter` ([example](examples/scan-enhance.js))
+21. ✅ `.procBy(cv, contrast, bright, hue, sat)`: proc amp with per-pixel control voltages ([example](examples/proc-by.js))
+22. ✅ `meshWarp(tex, disp, amount, res)`: piecewise-linear vertex-mesh warp ([example](examples/mesh-warp.js))
+23. ✅ `hydraEuro.accum(rate, wrap)`: per-frame integrator, so modulated speeds don't jump ([example](examples/accum.js))
+24. ✅ `.logic` modes 4 (biased difference) and 5 (fixed mixes) ([example](examples/logic-modes.js))

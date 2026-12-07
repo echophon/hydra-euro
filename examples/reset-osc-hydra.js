@@ -3,7 +3,7 @@
 //   o1 resetOsc → modulateScrollY() + colorama(): restarted stripes, wavering down the frame
 //   o2 resetOsc reading its own output (o2): each frame's stripes reset the next frame's
 //   o3 resetOsc diff()'d with its sync and layered over a voronoi by a key
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 osc(4, 0.05, 0).rotate(0.3).add(noise(3, 0.1), 0.5).thresh(0.6, 0).out(o0)
 

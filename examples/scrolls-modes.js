@@ -4,7 +4,7 @@
 //   o1 'O' orbit (aspect-corrected) · 'J' rosette (an orbit whose radius breathes)
 //   o2 'PP' bounce (triangle x, sine y) · 'C' eased square (slow-out / slow-in at each corner)
 //   o3 'R' smooth random · 'RH' held random (sample and hold)
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 const S = hydraEuro.scrolls
 const dot = (m, col, size = 0.0015) => ramps(0, 1, 0, 0, m.x, m.y).hv(0, 2).key(size, -600).color(...col)

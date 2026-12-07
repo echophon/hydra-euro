@@ -3,7 +3,7 @@
 //   <chain>.ribbons(lo, hi, rot, soft)   rot rotates the band → colour map (mod 8) · soft blends
 //   o0 binary rings, palette cycling · o1 soft bands on folded noise
 //   o2 a window key: only lo…hi is coloured, layer() shows the osc elsewhere · o3 a warped osc
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 // A radial shape signal (hv) cut into 8 rings; rot steps 8× a second, so the colours march outward
 gradient().scale(1, () => height / width, 1).hv(0, 2).ribbons(0, 1, () => Math.floor(time * 8)).out(o0)

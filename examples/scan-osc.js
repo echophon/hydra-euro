@@ -4,7 +4,7 @@
 //   shape 0 sine · 1 triangle · 2 saw · 3 square
 //   o0 V-locked bars on a 24-line raster · o1 free-running crawl + modulateScrollX FM
 //   o2 H × V square waves through .logic (XOR) · o3 a scanOsc folded and used as a modulator
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 // V-locked: freq = m/lines gives m near-horizontal bars; on a coarse raster they step line by line
 scanOsc(() => 5 / 24 + 0.03 * Math.sin(time * 0.3), 24, 2, 1).color(1, 0.55, 0.15).out(o0)
