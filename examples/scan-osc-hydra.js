@@ -3,7 +3,7 @@
 //   o1 kaleid() + colorama() on a V-locked raster: coordinate functions before a src work as for osc
 //   o2 modulateScrollX by a V-locked sine: each line slips sideways, like a drifting h-sync
 //   o3 blend() with an osc, then posterize()
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 scanOsc(5, 0, 1).color(1, 0, 0).add(scanOsc(5.5, 0, 1).color(0, 1, 0)).add(scanOsc(6, 0, 1).color(0, 0, 1)).out(o0)
 

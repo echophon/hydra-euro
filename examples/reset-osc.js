@@ -6,7 +6,7 @@
 //   o0 the sync image · o1 saw restarted at each left edge: the shapes "echo" rightward
 //   o2 gate mode: the wave runs only outside the shapes, folded · o3 the waveform as a
 //   key and as FM: resetOsc → modulateScrollX → key → layer over the sync image
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 shape(5, 0.3, 0.005).rotate(() => time * 0.2)
   .add(shape(100, 0.12, 0.005).scrollX(() => 0.3 * Math.sin(time * 0.4)))

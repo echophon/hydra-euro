@@ -5,7 +5,7 @@
 //   circles on a wide frame: gradient().scale(1, () => height / width, 1).polar()
 //   o0 a scene mirrored into tiles by remap(gradient().fold()) · o1 an osc wrapped into spokes
 //   o2 a disc scene unrolled by polar(1) · o3 a checkerboard morphing into a polar grid
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 const ramps = () => gradient().scale(1, () => height / width, 1) // aspect-corrected ramp pair
 const scene = () => shape(3, 0.3, 0.01).rotate(() => time * 0.2).color(1, 0.8, 0.2)

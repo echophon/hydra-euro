@@ -4,7 +4,7 @@
 //      positions rather than pushing by offsets)
 //   o2 feedback: src(o2) remapped through scaled, rotated ramps zooms and turns each frame
 //   o3 a polar wrap (10 spokes), then modulatePixelate()
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 voronoi(5, 0.3, 0.3).color(1, 0.6, 0.3).remap(ramps(0, 1, 0, 1).kaleid(5).scale(0.7)).out(o0)
 

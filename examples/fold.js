@@ -4,7 +4,7 @@
 //   freq 0.5 = passthrough · 1 = one doubler · 16 = five cascaded doublers · phase scrolls seamlessly
 //   spread 1 = luma folded into R, G, B at freq, freq/2, freq/4 (/1 /2 /4 outputs)
 //   o0 concentric rings · o1 /1 /2 /4 colour bars · o2 fold as a modulator · o3 foldBy with an osc CV
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 // A radial ramp (shape with no radius, all smoothing) folded into rings that scroll outward
 shape(100, 0, 1.5).fold(() => 6 + 4 * Math.sin(time * 0.2), () => -time * 0.3).color(1, 0.6, 0.2).out(o0)

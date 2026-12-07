@@ -92,7 +92,7 @@
  *       follow it with .key() to cut, or .fold() for concentric copies.
  *   <chain>.logic(other, mode)                                   combine
  *       The same operators between two chains, per channel: 0 avg · 1 min AND ·
- *       2 max OR · 3 |a−b| XOR. Alpha = max.
+ *       2 max OR · 3 |a−b| XOR · 4 diff (a−b)/2+½ · 5 mix (see v0.4.0 below). Alpha = max.
  *
  * ─── Ramps and motion ───────────────────────────────────────────────────────
  *   ramps(mirror, curve, angle, edge, x, y)                      src
@@ -163,14 +163,91 @@
  *   hydraEuro.iqOf(r, g, b) → [i, q]                              JS helper
  *       The chroma of an RGB colour (0–1), for chromaKey's (i0, q0) or iq's (di, dq).
  *
+ * ─── v0.4.0: colour, compositing, bits, scrambling, line feedback ────────────
+ *   <chain>.lumaHue(hue, spread, sat, colorize)                  color
+ *       A luma-to-hue colorizer: chroma turns by hue + spread·(luma − ½) turns, so each
+ *       brightness level gets its own hue; luma (YIQ) is kept exactly. spread 1 = one turn
+ *       from black to white. colorize 1 replaces the chroma first with a fixed one of size
+ *       Y·(1 − Y), so a grey picture becomes a luma rainbow while black and white stay put.
+ *       Extends .iq (a uniform turn): spread 0 is .iq(hue, sat).
+ *   <chain>.compose(B, mode, key)                                combine
+ *       The Porter-Duff compositor. A = this chain, B = the argument. key 1 (default) keys
+ *       each side by its own luma, as a video keyer does; key 0 uses alpha (after .key(),
+ *       .chromaKey(), .ribbons()). Modes: 0 clear · 1 A · 2 B · 3 A over B · 4 B over A
+ *       · 5 A in B · 6 B in A · 7 A out B · 8 B out A · 9 A atop B · 10 B atop A · 11 xor.
+ *       Inputs are straight colour; the output is premultiplied (the composite over black),
+ *       alpha = coverage. Hard alpha keys recompose cleanly (feedback, nesting); luma keys
+ *       re-key by brightness each time, so a luma-keyed loop darkens fast.
+ *       Hydra's layer() ≈ mode 3 and mask() ≈ mode 5; the other modes were missing.
+ *   <chain>.bits(order, op, mask)                                color
+ *       A 3-bit digitizer per channel (8 levels) with the bits reordered: order 0–5 picks one
+ *       of the six orders of (b2 b1 b0): 0 as is · 1 b2 b0 b1 · 2 b1 b2 b0 · 3 b1 b0 b2
+ *       · 4 b0 b2 b1 · 5 reversed. Then op 0 none · 1 AND · 2 OR · 3 XOR with the 3-bit mask,
+ *       and back to 0–1 (level/7). A ramp becomes reshuffled stairs; XOR 7 inverts.
+ *       Alpha passes. Unlike .ribbons (bits → R, G, B) this keeps each channel's staircase.
+ *   <chain>.alu(B, op)                                           combine
+ *       A 3-bit ALU per channel between two chains: 0 ADD · 1 SUB (mod 8) · 2 AND · 3 OR
+ *       · 4 XOR · 5 NAND · 6 NOR · 7 XNOR. Two oscs at right angles XORed = a plaid.
+ *   <chain>.wrapShift(shift, logic)                              color
+ *       A comparator with a ramp shifter. logic 0: fract(x − shift) per channel, the one
+ *       wrap-around value operator (on a ramp it scrolls the ramp but keeps its gradient;
+ *       elsewhere it is a wrapping waveshaper). logic 2: the raw comparators step(shift, x).
+ *       logic 1: comparators combined across channels: R = AND, G = OR, B = XOR.
+ *   <chain>.wrapShiftBy(cv, shift, depth, logic)                 combine
+ *       Same, with the threshold displaced per pixel: shift + depth·(luma(cv) − ½).
+ *   <chain>.lineScramble(mode, depth, decode, seed, lines)       coord
+ *       Pay-TV line scrambling: each of `lines` scan lines gets a hashed offset h.
+ *         mode 0 cut-and-rotate x' = fract(x + depth·h − decode) · 1 sawtooth shear (h = line/lines)
+ *         mode 2 line delay: x' = x − (k·depth − decode), k ∈ {0, 1, 2} (lines move right)
+ *       Lines whose offset equals decode snap back. seed picks the pattern; an integer that
+ *       changes per frame is a rolling key: () => Math.floor(time * 25). As for any coord
+ *       function, .rotate() after it in the chain turns the scan lines themselves.
+ *   <chain>.lineScrambleColor(mode, hue, invert, seed, lines)    color
+ *       The colour half, hashing the same lines: chroma turns by hue × the line's offset (k
+ *       for mode 2: a mistuned delay's hue error), and invert n > 0 inverts alternate bands
+ *       of 2^(n−1) lines. Pair it with lineScramble using the same mode, seed and lines.
+ *   <chain>.waveshape(mode, gain)                                color
+ *       Waveshapers for 0–1 signals, per channel: 0 sine (S-curve) · 1 antisine 2t − sine
+ *       · 2 exponential t² · 3 logarithmic 2t − t² · 4 trapezoid (slope gain, flat tops)
+ *       · 5 antitrapezoid 2t − trapezoid (folds once gain > 2) · 6 asymmetric fold
+ *       · 7 curve t^gain. Best after .fold() or a mirrored ramp.
+ *   howlround(tex, zoom, decay, inject, drift, shift, taps, lines)    src (reads an output)
+ *       Line-to-line feedback inside one frame: each scan line adds a magnified (zoom),
+ *       decayed, hue-turned (drift turns per line) and shifted copy of the line above, so
+ *       images fan out down the screen. Computed as the sum over the last taps lines (≤ 64)
+ *       at a pitch of 1/lines. Above the frame is black. Read its own output (howlround(o0)
+ *       → o0) for frame and line feedback together. inject·(1 − decay^taps)/(1 − decay)
+ *       is the total gain: keep it near 1–2.
+ *   scanEnhance(tex, enhance, ring, bias, smear, blowout, width, taps)    src (reads an output)
+ *       An overdriven video enhancer along the scan line. LP = causal low-pass as in
+ *       scanFilter (width, taps); peaking x + ring·(x − LP); smear mixes toward LP; drive
+ *       ×2^(6·enhance) around grey, with bias; a tanh soft clip that fades in with drive
+ *       (enhance 0 is linear); highlights above 1 − blowout trail off to the right.
+ *       In a feedback loop keep (1 + ring)·(1 − new-input share) < 1.
+ *   <chain>.procBy(cv, contrast, bright, hue, sat)               combine
+ *       A proc amp with per-pixel control voltages: m = luma(cv) − ½, and each argument is a
+ *       depth: gain 1 + 2·contrast·m, offset bright·m, chroma turn hue·m turns, saturation
+ *       1 + 2·sat·m. Luma-exact (YIQ). A picture into its own contrast = solarization.
+ *   meshWarp(tex, disp, amount, res)                             src (reads two outputs)
+ *       A vertex-mesh warp: disp's (r, g) − ½ is read only at the vertices of a res × res mesh
+ *       and interpolated between them, so the warp is piecewise linear with visible facets.
+ *       Reads of tex wrap like src(). src(tex).modulate(disp.pixelate(res, res), amount)
+ *       is the stepped, stock-Hydra version.
+ *   hydraEuro.accum(rate, wrap) → () => v                        JS helper
+ *       An integrator for any float argument: v += rate·dt once per frame (however many
+ *       arguments call it), wrapped to [0, wrap) (wrap 0 = unbounded). rate is a number or
+ *       () => …, per second. () => time * speed() jumps when speed changes; this doesn't.
+ *   .logic modes 4 and 5: 4 = biased difference (a − b)/2 + ½ · 5 = fixed mixes:
+ *       R (avg + diff + min)/3, G (avg + min + xor)/3, B (avg + diff + xor)/3.
+ *
  * Load in the editor (served by jsDelivr from a tagged GitHub release):
- *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+ *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
  * loadScript resolves even when the URL fails to load, so check that
  * `hydraEuro.version` exists afterwards.
  */
 ;(() => {
   const NAME = 'hydra-euro'
-  const VERSION = '0.3.0'
+  const VERSION = '0.4.0'
   const fail = (msg) => { throw new Error(`${NAME}: ${msg}`) }
 
   const G = window
@@ -265,6 +342,7 @@
   // Default texture for sampler inputs: Hydra's first output
   const H = G.hydraSynth || G._hydra
   const out0 = (H && H.o && H.o[0]) || G.o0
+  const out1 = (H && H.o && H.o[1]) || G.o1
 
   // ─── resetOsc (oscillator reset by an image) ────────────────────
   setFunction({
@@ -399,10 +477,13 @@
     inputs: [{ type: 'float', name: 'mode', default: 1 }],
     glsl: `
       vec3 a = _c0.rgb, b = _c1.rgb;
-      vec3 o = mode < 0.5 ? 0.5 * (a + b)
-             : mode < 1.5 ? min(a, b)
+      vec3 avg = 0.5 * (a + b), mn = min(a, b), xr = abs(a - b), df = 0.5 * (a - b) + 0.5;
+      vec3 o = mode < 0.5 ? avg
+             : mode < 1.5 ? mn
              : mode < 2.5 ? max(a, b)
-             : abs(a - b);
+             : mode < 3.5 ? xr
+             : mode < 4.5 ? df
+             : vec3((avg.r + df.r + mn.r) / 3.0, (avg.g + mn.g + xr.g) / 3.0, (avg.b + df.b + xr.b) / 3.0);
       return vec4(o, max(_c0.a, _c1.a));`,
   })
 
@@ -538,6 +619,324 @@
 
   const iqOf = (r, g, b) => [0.596 * r - 0.274 * g - 0.322 * b, 0.211 * r - 0.523 * g + 0.312 * b]
 
+  // ═══ v0.4.0 ═══════════════════════════════════════════════════════════════
+
+  // ─── lumaHue (luma-to-hue colorizer) ─────────────────────────────────────
+  setFunction({
+    name: 'lumaHue',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'hue', default: 0 },
+      { type: 'float', name: 'spread', default: 1 },
+      { type: 'float', name: 'sat', default: 1 },
+      { type: 'float', name: 'colorize', default: 0 },
+    ],
+    glsl: TO_IQ + `
+      iq = mix(iq, vec2(Y * (1.0 - Y), 0.0), clamp(colorize, 0.0, 1.0));   // gamut-safe: black and white stay put
+      float a = 6.2831853 * (hue + spread * (Y - 0.5)), ca = cos(a), sa = sin(a);
+      iq = sat * vec2(ca * iq.x - sa * iq.y, sa * iq.x + ca * iq.y);
+      return vec4(${FROM_IQ('Y', 'iq.x', 'iq.y')}, _c0.a);`,
+  })
+
+  // ─── compose (Porter-Duff compositor with luma or alpha keys) ─────────────
+  setFunction({
+    name: 'compose',
+    type: 'combine',
+    inputs: [
+      { type: 'float', name: 'mode', default: 3 },
+      { type: 'float', name: 'key', default: 1 },
+    ],
+    glsl: `
+      const vec3 LW = vec3(0.299, 0.587, 0.114);
+      float aA = key > 0.5 ? clamp(dot(_c0.rgb, LW), 0.0, 1.0) : _c0.a;
+      float aB = key > 0.5 ? clamp(dot(_c1.rgb, LW), 0.0, 1.0) : _c1.a;
+      // (F_A, F_B) for: 0 clear · 1 A · 2 B · 3 A over B · 4 B over A · 5 A in B · 6 B in A
+      //                 7 A out B · 8 B out A · 9 A atop B · 10 B atop A · 11 xor
+      vec2 F = mode < 0.5 ? vec2(0.0)       : mode < 1.5 ? vec2(1.0, 0.0)
+             : mode < 2.5 ? vec2(0.0, 1.0)  : mode < 3.5 ? vec2(1.0, 1.0 - aA)
+             : mode < 4.5 ? vec2(1.0 - aB, 1.0) : mode < 5.5 ? vec2(aB, 0.0)
+             : mode < 6.5 ? vec2(0.0, aA)   : mode < 7.5 ? vec2(1.0 - aB, 0.0)
+             : mode < 8.5 ? vec2(0.0, 1.0 - aA) : mode < 9.5 ? vec2(aB, 1.0 - aA)
+             : mode < 10.5 ? vec2(1.0 - aB, aA) : vec2(1.0 - aB, 1.0 - aA);
+      vec2 k = vec2(aA, aB) * F;
+      return vec4(_c0.rgb * k.x + _c1.rgb * k.y, k.x + k.y);`,
+  })
+
+  // ─── bits / alu (3-bit digitizer, bit reorder, ALU) ───────────────────────
+  // WebGL1 has no integer bit ops: bits are unpacked with floor/mod.
+  setFunction({
+    name: 'bits',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'order', default: 0 },
+      { type: 'float', name: 'op', default: 0 },
+      { type: 'float', name: 'mask', default: 7 },
+    ],
+    glsl: `
+      vec3 q = floor(clamp(_c0.rgb, 0.0, 0.99999) * 8.0);
+      vec3 b2 = floor(q / 4.0), b1 = mod(floor(q / 2.0), 2.0), b0 = mod(q, 2.0);
+      float s = mod(floor(order), 6.0);
+      vec3 B2 = b2, B1 = b1, B0 = b0;                     // 0: b2 b1 b0
+      if (s > 0.5 && s < 1.5)      { B1 = b0; B0 = b1; }   // 1: b2 b0 b1
+      else if (s < 2.5 && s > 1.5) { B2 = b1; B1 = b2; }   // 2: b1 b2 b0
+      else if (s < 3.5 && s > 2.5) { B2 = b1; B1 = b0; B0 = b2; } // 3: b1 b0 b2
+      else if (s < 4.5 && s > 3.5) { B2 = b0; B1 = b2; B0 = b1; } // 4: b0 b2 b1
+      else if (s > 4.5)            { B2 = b0; B0 = b2; }   // 5: b0 b1 b2 (reversed)
+      float m = mod(floor(mask), 8.0);
+      float m2 = floor(m / 4.0), m1 = mod(floor(m / 2.0), 2.0), m0 = mod(m, 2.0);
+      if (op > 0.5 && op < 1.5)      { B2 *= m2; B1 *= m1; B0 *= m0; }                              // AND
+      else if (op > 1.5 && op < 2.5) { B2 = max(B2, m2); B1 = max(B1, m1); B0 = max(B0, m0); }      // OR
+      else if (op > 2.5)             { B2 = abs(B2 - m2); B1 = abs(B1 - m1); B0 = abs(B0 - m0); }   // XOR
+      return vec4((4.0 * B2 + 2.0 * B1 + B0) / 7.0, _c0.a);`,
+  })
+
+  setFunction({
+    name: 'alu',
+    type: 'combine',
+    inputs: [{ type: 'float', name: 'op', default: 4 }],
+    glsl: `
+      vec3 a = floor(clamp(_c0.rgb, 0.0, 0.99999) * 8.0), b = floor(clamp(_c1.rgb, 0.0, 0.99999) * 8.0);
+      vec3 o = vec3(0.0);
+      if (op < 0.5) o = mod(a + b, 8.0);
+      else if (op < 1.5) o = mod(a - b + 8.0, 8.0);
+      else {
+        for (int j = 0; j < 3; j++) {
+          float p = j == 0 ? 1.0 : j == 1 ? 2.0 : 4.0;
+          vec3 x = mod(floor(a / p), 2.0), y = mod(floor(b / p), 2.0);
+          vec3 r = op < 2.5 ? x * y : op < 3.5 ? max(x, y) : op < 4.5 ? abs(x - y)
+                 : op < 5.5 ? 1.0 - x * y : op < 6.5 ? 1.0 - max(x, y) : 1.0 - abs(x - y);
+          o += r * p;
+        }
+      }
+      return vec4(o / 7.0, max(_c0.a, _c1.a));`,
+  })
+
+  // ─── wrapShift / wrapShiftBy (comparator + ramp shifter) ──────────────────
+  const WRAP_BODY = `
+      vec3 x = _c0.rgb;
+      vec3 k = step(vec3(s), x);
+      if (logic < 0.5) return vec4(fract(x - s), _c0.a);
+      if (logic > 1.5) return vec4(k, _c0.a);
+      return vec4(k.r * k.g * k.b, max(k.r, max(k.g, k.b)), mod(k.r + k.g + k.b, 2.0), _c0.a);`
+
+  setFunction({
+    name: 'wrapShift',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'shift', default: 0.5 },
+      { type: 'float', name: 'logic', default: 0 },
+    ],
+    glsl: `
+      float s = shift;` + WRAP_BODY,
+  })
+
+  setFunction({
+    name: 'wrapShiftBy',
+    type: 'combine',
+    inputs: [
+      { type: 'float', name: 'shift', default: 0.5 },
+      { type: 'float', name: 'depth', default: 0.5 },
+      { type: 'float', name: 'logic', default: 0 },
+    ],
+    glsl: `
+      float s = shift + depth * (dot(_c1.rgb, vec3(0.299, 0.587, 0.114)) - 0.5);` + WRAP_BODY,
+  })
+
+  // ─── lineScramble / lineScrambleColor (pay-TV line scrambling) ────────────
+  // Both hash the same scan-line index, so the coord and colour halves always agree.
+  const LINE_HASH = (y) => `
+      float N = lines > 0.5 ? floor(lines) : resolution.y;
+      float L = floor(clamp(${y}, 0.0, 0.99999) * N);
+      float h = mode > 0.5 && mode < 1.5 ? L / N
+              : fract(sin((L + 1.0) * 12.9898 + floor(seed) * 78.233) * 43758.5453);`
+
+  setFunction({
+    name: 'lineScramble',
+    type: 'coord',
+    inputs: [
+      { type: 'float', name: 'mode', default: 0 },
+      { type: 'float', name: 'depth', default: 0.5 },
+      { type: 'float', name: 'decode', default: 0 },
+      { type: 'float', name: 'seed', default: 0 },
+      { type: 'float', name: 'lines', default: 240 },
+    ],
+    glsl: LINE_HASH('_st.y') + `
+      if (mode > 1.5) return vec2(_st.x - (floor(3.0 * h) * depth - decode), _st.y);
+      return vec2(fract(_st.x + depth * h - decode), _st.y);`,
+  })
+
+  setFunction({
+    name: 'lineScrambleColor',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'mode', default: 2 },
+      { type: 'float', name: 'hue', default: 0.23 },
+      { type: 'float', name: 'invert', default: 0 },
+      { type: 'float', name: 'seed', default: 0 },
+      { type: 'float', name: 'lines', default: 240 },
+    ],
+    glsl: LINE_HASH('gl_FragCoord.y / resolution.y') + TO_IQ + `
+      float a = 6.2831853 * hue * (mode > 1.5 ? floor(3.0 * h) : h), ca = cos(a), sa = sin(a);
+      iq = vec2(ca * iq.x - sa * iq.y, sa * iq.x + ca * iq.y);
+      vec3 o = ${FROM_IQ('Y', 'iq.x', 'iq.y')};
+      if (invert > 0.5 && mod(floor(L / exp2(floor(invert) - 1.0)), 2.0) > 0.5) o = 1.0 - o;
+      return vec4(o, _c0.a);`,
+  })
+
+  // ─── waveshape (sine / exp / log / trapezoid shapers) ────────────────────
+  setFunction({
+    name: 'waveshape',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'mode', default: 0 },
+      { type: 'float', name: 'gain', default: 4 },
+    ],
+    glsl: `
+      vec3 t = clamp(_c0.rgb, 0.0, 1.0);
+      vec3 s = 0.5 - 0.5 * cos(3.14159265 * t);
+      vec3 p = clamp(gain * (t - 0.5) + 0.5, 0.0, 1.0);
+      vec3 o = mode < 0.5 ? s : mode < 1.5 ? 2.0 * t - s
+             : mode < 2.5 ? t * t : mode < 3.5 ? 2.0 * t - t * t
+             : mode < 4.5 ? p : mode < 5.5 ? 2.0 * t - p
+             : mode < 6.5 ? 2.0 * t - 2.0 * p + 0.5
+             : pow(t, vec3(max(gain, 0.01)));
+      return vec4(clamp(o, 0.0, 1.0), _c0.a);`,
+  })
+
+  // ─── howlround (line-to-line feedback) ───────────────────────────────────
+  setFunction({
+    name: 'howlround',
+    type: 'src',
+    inputs: [
+      { type: 'sampler2D', name: 'tex', default: out0 },
+      { type: 'float', name: 'zoom', default: 1.05 },
+      { type: 'float', name: 'decay', default: 0.9 },
+      { type: 'float', name: 'inject', default: 0.2 },
+      { type: 'float', name: 'drift', default: 0.01 },
+      { type: 'float', name: 'shift', default: 0 },
+      { type: 'float', name: 'taps', default: 32 },
+      { type: 'float', name: 'lines', default: 240 },
+    ],
+    glsl: `
+      const vec3 LW = vec3(0.299, 0.587, 0.114);
+      float N = lines > 0.5 ? floor(lines) : resolution.y;
+      float K = clamp(floor(taps), 1.0, 64.0);
+      float x = _st.x, w = inject;
+      vec3 acc = vec3(0.0);
+      for (int k = 0; k < 64; k++) {
+        if (float(k) >= K) break;
+        float y = _st.y - float(k) / N;           // older lines are above (y = 0 at the top)
+        if (y < 0.0) break;                        // above the frame: blanking
+        vec3 c = texture2D(tex, vec2(fract(x), y)).rgb;
+        float Y = dot(c, LW);
+        vec2 iq = vec2(dot(c, vec3(0.596, -0.274, -0.322)), dot(c, vec3(0.211, -0.523, 0.312)));
+        float A = 6.2831853 * drift * float(k), ca = cos(A), sa = sin(A);
+        acc += w * vec3(Y, ca * iq.x - sa * iq.y, sa * iq.x + ca * iq.y);
+        w *= decay;
+        x = 0.5 + (x - 0.5) / max(zoom, 1e-3) - shift;   // the next older line, read magnified
+      }
+      return vec4(clamp(${FROM_IQ('acc.x', 'acc.y', 'acc.z')}, 0.0, 1.0), 1.0);`,
+  })
+
+  // ─── scanEnhance (overdriven video enhancer along the scan line) ─────────
+  setFunction({
+    name: 'scanEnhance',
+    type: 'src',
+    inputs: [
+      { type: 'sampler2D', name: 'tex', default: out0 },
+      { type: 'float', name: 'enhance', default: 0.3 },
+      { type: 'float', name: 'ring', default: 1.5 },
+      { type: 'float', name: 'bias', default: 0 },
+      { type: 'float', name: 'smear', default: 0 },
+      { type: 'float', name: 'blowout', default: 0 },
+      { type: 'float', name: 'width', default: 0.01 },
+      { type: 'float', name: 'taps', default: 12 },
+    ],
+    glsl: `
+      const vec3 LW = vec3(0.299, 0.587, 0.114);
+      float K = clamp(floor(taps), 1.0, 32.0);
+      float wd = max(width, 1e-4);
+      float d = max(3.0 * wd / K, 1.0 / resolution.x);
+      vec4 x0 = texture2D(tex, _st);
+      vec3 acc = x0.rgb;
+      float ws = 1.0, hot = 0.0, th = 1.0 - blowout;
+      for (int k = 1; k <= 32; k++) {
+        if (float(k) > K) break;
+        vec2 p = _st - vec2(d * float(k), 0.0);
+        vec3 sm = p.x < 0.0 ? vec3(0.0) : texture2D(tex, p).rgb;   // blanking is black
+        float w = exp(-float(k) * d / wd);
+        acc += w * sm; ws += w;
+        if (blowout > 0.0) hot = max(hot, (dot(sm, LW) - th) * exp(-float(k) / K));  // overload trails right
+      }
+      vec3 lp = acc / ws;
+      vec3 y = mix(x0.rgb + ring * (x0.rgb - lp), lp, clamp(smear, 0.0, 1.0));   // peaking, or smear
+      y = 0.5 + exp2(6.0 * enhance) * (y - 0.5 + bias);                         // drive: up to ×64
+      vec3 e2 = exp(clamp(4.0 * y - 2.0, -12.0, 12.0));                          // tanh soft clip, faded in with drive,
+      vec3 soft = 0.5 + 0.5 * ((e2 - 1.0) / (e2 + 1.0)) / 0.7615942;             // tanh(2y − 1)/tanh(1): 0 → 0, 1 → 1
+      y = mix(clamp(y, 0.0, 1.0), soft, clamp(4.0 * enhance, 0.0, 1.0));
+      return vec4(clamp(y + 4.0 * max(hot, 0.0), 0.0, 1.0), x0.a);`,
+  })
+
+  // ─── procBy (proc amp with per-pixel control voltages) ────────────────────
+  setFunction({
+    name: 'procBy',
+    type: 'combine',
+    inputs: [
+      { type: 'float', name: 'contrast', default: 1 },
+      { type: 'float', name: 'bright', default: 0 },
+      { type: 'float', name: 'hue', default: 0 },
+      { type: 'float', name: 'sat', default: 0 },
+    ],
+    glsl: TO_IQ + `
+      float m = dot(_c1.rgb, vec3(0.299, 0.587, 0.114)) - 0.5;
+      Y = 0.5 + (1.0 + 2.0 * contrast * m) * (Y - 0.5) + bright * m;
+      float a = 6.2831853 * hue * m, ca = cos(a), sa = sin(a);
+      iq = (1.0 + 2.0 * sat * m) * vec2(ca * iq.x - sa * iq.y, sa * iq.x + ca * iq.y);
+      return vec4(${FROM_IQ('Y', 'iq.x', 'iq.y')}, _c0.a);`,
+  })
+
+  // ─── meshWarp (vertex-mesh displacement) ─────────────────────────────────
+  setFunction({
+    name: 'meshWarp',
+    type: 'src',
+    inputs: [
+      { type: 'sampler2D', name: 'tex', default: out0 },
+      { type: 'sampler2D', name: 'disp', default: out1 },
+      { type: 'float', name: 'amount', default: 0.2 },
+      { type: 'float', name: 'res', default: 8 },
+    ],
+    glsl: `
+      float R = max(floor(res), 1.0);
+      vec2 p = _st * R, i = floor(p), f = p - i;
+      vec2 hi = 1.0 - 0.5 / resolution;          // vertex R sits on the right/bottom edge
+      vec2 d00 = texture2D(disp, min(i / R, hi)).rg;
+      vec2 d10 = texture2D(disp, min((i + vec2(1.0, 0.0)) / R, hi)).rg;
+      vec2 d01 = texture2D(disp, min((i + vec2(0.0, 1.0)) / R, hi)).rg;
+      vec2 d11 = texture2D(disp, min((i + 1.0) / R, hi)).rg;
+      vec2 dv = mix(mix(d00, d10, f.x), mix(d01, d11, f.x), f.y) - 0.5;
+      return texture2D(tex, fract(_st + amount * dv));   // wraps like src()`,
+  })
+
+  // ─── accum (integrator for modulated speeds) ─────────────────────────────
+  // step(dt) runs once per new frame time, however many arguments call the returned function
+  const perFrame = (step) => {
+    let last = null, out = 0
+    return () => {
+      const t = typeof G.time === 'number' ? G.time : performance.now() / 1000
+      if (t !== last) { out = step(last === null ? 0 : Math.min(0.25, Math.max(0, t - last))); last = t }
+      return out
+    }
+  }
+  const accum = (rate = 0.1, wrap = 1) => {
+    let v = 0
+    return perFrame((dt) => {
+      v += Number(val(rate)) * dt
+      const w = Number(val(wrap))
+      if (w > 0) v = ((v % w) + w) % w
+      return v
+    })
+  }
+
   // ─── scrolls (scroll-generator motion paths) ─────────────────────────────
   const tri = (u) => 1 - Math.abs(1 - 2 * fract(u)) // 0 → 1 → 0, period 1
   const ease = (u) => u * u * (3 - 2 * u)
@@ -579,6 +978,6 @@
     return { x: (props) => at(props, 0), y: (props) => at(props, 1) }
   }
 
-  G.hydraEuro = { version: VERSION, iqOf, scrolls }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps · hydraEuro.scrolls`)
+  G.hydraEuro = { version: VERSION, iqOf, scrolls, accum }
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps .lumaHue .compose .bits .alu .wrapShift .wrapShiftBy .lineScramble .lineScrambleColor .waveshape howlround scanEnhance .procBy meshWarp · hydraEuro.scrolls .accum`)
 })()

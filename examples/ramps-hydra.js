@@ -4,7 +4,7 @@
 //      posterize() steps it, colorama() colours it
 //   o2 two ramps through diff() (analog XOR) and mult(osc): a woven pattern
 //   o3 ramps(…, edge 1) under modulateScale(osc) and pixelate(): mirror edges keep it seamless
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.3.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
 
 osc(20, 0.05, 1.2).modulate(ramps(2, 2), () => 0.3 * Math.sin(time * 0.4)).out(o0)
 
