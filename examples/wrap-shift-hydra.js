@@ -3,7 +3,7 @@
 //   o1 inside modulate: a wrapped radial ramp as displacement tears the osc along a ring
 //   o2 after colorama: each colour channel wraps round on its own, so the palette cycles with hard seams
 //   o3 two comparators (H and V pulses, widths drifting) XORed with diff, then kaleid
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 noise(2, 0.1).wrapShift(() => time * 0.05 % 1).color(0.4, 1, 0.8).out(o0)
 

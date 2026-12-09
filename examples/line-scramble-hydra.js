@@ -3,7 +3,7 @@
 //   o1 lineScramble → rotate: rotate() after it in the chain turns the scan lines themselves
 //   o2 inside feedback: a fixed key and small depth make each line drift at its own speed
 //   o3 lumaHue → lineScrambleColor → bits: a whole broken-decoder colour chain
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 osc(20, 0.05, 1.2).kaleid(4).lineScramble(0, 0.4, 0, () => Math.floor(time * 4), 90).out(o0)
 

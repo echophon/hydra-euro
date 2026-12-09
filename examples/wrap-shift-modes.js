@@ -3,7 +3,7 @@
 //   o1 logic 2: the raw comparators, a quadrant that moves with shift
 //   o2 logic 1: AND (red), OR (green), XOR (blue) of the comparators
 //   o3 wrapShiftBy: depth sweeping 0 → 1 with a circle as the per-pixel threshold CV
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const s = () => 0.5 + 0.45 * Math.sin(time * 0.5)
 gradient(0).wrapShift(s).out(o0)

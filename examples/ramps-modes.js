@@ -2,7 +2,7 @@
 //   o0 edge 0 wrap · o1 edge 1 mirror · o2 edge 2 blank: each zoomed out to half size
 //      (.scale(0.5) shows −0.5…1.5) and slowly turning, so the region past the frame shows
 //   o3 mirror 0 → 1 → 2 every 2 s, curve breathing 0.4…2.4, angle turning a full circle in 12 s
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const zoomedOut = (edge) => ramps(0, 1, 45, edge).scale(0.5).rotate(() => time * 0.05)
 

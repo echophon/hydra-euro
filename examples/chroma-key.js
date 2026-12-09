@@ -5,7 +5,7 @@
 //   o1 a "green screen" shot (uneven green + subject) · o0 the same, keyed over a new background
 //   o2 the default (pure-green) key on the same shot: the real screen is too dark to key fully
 //   o3 chromaKey as a shape generator: a colour field rotated by iq() moves through a fixed key
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 // The shot: an unevenly lit green screen, and a magenta/orange subject masked into it
 solid(0.1, 0.75, 0.15).add(noise(3, 0.1).color(0.06, 0.15, 0.06, 0)) // alpha 0: add() sums alpha too

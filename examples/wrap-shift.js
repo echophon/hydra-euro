@@ -6,7 +6,7 @@
 //   <chain>.wrapShiftBy(cv, shift, depth, logic)   threshold displaced per pixel by cv's luma
 //   o0 a ramp wrapping round · o1 a radial ramp: rings born at the centre
 //   o2 logic 1 on three shapes in R, G, B: AND / OR / XOR of their keys · o3 wrapShiftBy an osc
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 ramps().r().wrapShift(() => time * 0.1 % 1).color(1, 0.6, 0.2).out(o0)
 

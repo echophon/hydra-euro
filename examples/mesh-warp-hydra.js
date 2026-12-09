@@ -1,7 +1,7 @@
 // meshWarp × Hydra — the displacement is any chain rendered to an output.
 //   o0 the source · o1 the displacement: folded ramps, so the mesh tilts in a regular pattern
 //   o2 meshWarp → kaleid: faceted mirrors · o3 meshWarp as a modulation source for an osc
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 voronoi(5, 0.2, 0.3).mult(osc(10, 0.05, 1.2)).out(o0)
 

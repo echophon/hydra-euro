@@ -5,7 +5,7 @@
 //      picks channels, add merges them): the colour bleeds sideways like worn tape
 //   o2 .iq() after a built-in colour chain, then modulateRotate(): hue cycles at constant luma
 //   o3 toYIQ().posterize(): luma and chroma quantised separately, then back to RGB
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const scene = () => shape(4, 0.5, 0.1).repeat(3, 2).color(1, 0.5, 0.2).add(osc(6, 0.05, 2).mult(shape(100, 0.7, 0.4)))
 

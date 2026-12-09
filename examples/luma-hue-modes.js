@@ -2,7 +2,7 @@
 //   o0 hue: the whole spectrum scrolls (spread 1, colorize 1)
 //   o1 spread stepping 0.5 → 1 → 2 → 4: more turns of hue from black to white
 //   o2 sat sweeping 0 → 2 · o3 colorize crossfading 0 → 1: the osc's own colours → a pure luma rainbow
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 ramps().r().lumaHue(() => time * 0.1, 1, 1, 1).out(o0)
 

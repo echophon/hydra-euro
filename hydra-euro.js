@@ -83,9 +83,10 @@
  *       Same, with the threshold displaced per pixel by the cv chain's luma:
  *       th + depth·(cv − 0.5). The threshold is displaced by another video
  *       signal.
- *   <chain>.hv(mode, curve)                                      color
+ *   <chain>.hv(mode, curve, pair)                                color
  *       Analog logic on the chain's own r (H) and g (V) channels, centred and folded
- *       so 0 = centre, 1 = edge: h = |2r−1|^curve, v = |2g−1|^curve.
+ *       so 0 = centre, 1 = edge: h = |2r−1|^curve, v = |2g−1|^curve. pair picks other
+ *       inputs (v0.5.0): 0 r, g (default) · 1 g, b · 2 r, b.
  *         mode 0 avg (h+v)/2 (diamond; circle with curve 2) · 1 min, AND (cross)
  *              2 max, OR (square) · 3 |h−v|, XOR (X shape)
  *       gradient() carries x in r and y in g, so gradient().hv(…) is a shape signal;
@@ -240,14 +241,66 @@
  *   .logic modes 4 and 5: 4 = biased difference (a − b)/2 + ½ · 5 = fixed mixes:
  *       R (avg + diff + min)/3, G (avg + min + xor)/3, B (avg + diff + xor)/3.
  *
+ * ─── v0.5.0: per-pixel twins, chroma-plane shapes, dither, delays, fold cascades ─
+ *   <chain>.lumaHueBy(cv, depth, spread, sat)                    combine
+ *       lumaHue with the hue set per pixel by the cv chain's luma: chroma turns by
+ *       depth·(luma(cv) − ½) + spread·(Y − ½) turns (a hue angle taken from any signal).
+ *       spread 0 is a pure CV-driven hue turn; luma is kept exactly. A grey picture has no
+ *       chroma to turn: colorize it first with .lumaHue(0, 0, 1, 1).
+ *   <chain>.chromaKeyBy(cv, depth, size, fringe)                 combine
+ *       chromaKey with the key colour set per pixel: (i0, q0) = depth·(cv.rg − ½), so a wipe
+ *       or a shape sweeps the keyed colour across the frame. depth 1 reads cv.rg the way
+ *       .toYIQ() writes I + ½, Q + ½: a fixed colour is solid(i0 + .5, q0 + .5)
+ *       (hydraEuro.iqOf). Saturated greens and magentas (|q| > ½) need depth > 1. Same IQ
+ *       plane and soft square window as chromaKey; the hardware window's shape (square,
+ *       diamond, round) and colourspace are an open question in the research notes.
+ *   .hv(mode, curve, pair) pair 1: after .toYIQ(), g and b carry (I + ½, Q + ½), so
+ *       .toYIQ().hv(mode, curve, 1) evaluates the shape on the chroma plane: a chroma key
+ *       of any of hv's shapes (0 = neutral grey, 1 = the most saturated colours).
+ *   <chain>.dither(levels, size, mode)                           color
+ *       Ordered (Bayer) dither: each channel is quantised to `levels` levels (2 = one bit,
+ *       8 colours), with the rounding threshold taken from a Bayer matrix tiled in screen
+ *       pixels (gl_FragCoord), so flat areas become fixed crosshatch patterns rather than
+ *       bands. size = the matrix cell in pixels (1 = finest; match a .pixelate() before it).
+ *       mode 0 4×4 matrix (17 tones per step) · 1 8×8 (65 tones) · 2 2×2 (5, coarse
+ *       crosshatch). Alpha passes through. Inside a feedback loop a fixed threshold can't
+ *       decay a pixel below its level, so the loop freezes: dither after the loop instead.
+ *   phaser(tex, yPhase, iPhase, qPhase, yDisp, iDisp, qDisp, flip)   src (reads an output)
+ *       A per-channel horizontal delay line in YIQ: Y, I and Q each pass through their own
+ *       delay, phase + disp·value, where value is that channel's own value at the pixel
+ *       (Y, I + ½, Q + ½: unipolar, as a 10-bit video channel). Phases and disps are in frame
+ *       widths; every delay moves its channel to the right. flip is a 3-bit mask that inverts a
+ *       channel before its delay line (4 = Y → 1 − Y, 2 = I → −I, 1 = Q → −Q); the delay
+ *       is still computed from the uninverted value. Reads wrap like src(). 4 reads.
+ *       Fade towards black or white: .blend(solid(0, 0, 0), a) / .blend(solid(1, 1, 1), a)
+ *       (chroma fades to neutral either way). Example: phaser(o1, 0, 0.03, 0.03, 0, 0.08, 0.08).
+ *   <chain>.foldChain(freq, phase, route, stages)                color
+ *       A cascade of `stages` (1–6) doublers T(x) = 1 − |1 − 2·fract(x)| after an input gain
+ *       freq, with phase added or subtracted before each stage. route picks the routing, one
+ *       base-3 digit per stage, stage 1 the lowest: 0 off · 1 +phase · 2 −phase, so 0…3^stages − 1
+ *       (243 routings for 5 stages). route 1 (phase into stage 1 only) equals
+ *       .fold(freq·2^(stages−1), phase·2^(stages−1)); every other routing is one fold can't
+ *       express: rings that scroll at different rates, or split and rejoin. e.g. route 3 =
+ *       stage 2 only, 121 = +phase everywhere, 2 + 3 = 5 = −stage 1 +stage 2. Per channel;
+ *       alpha passes. 5 stages is the classic doubler bank; the 6-stage variant rests on a
+ *       manual that isn't published yet, so treat stage 6 as a guess.
+ *   <chain>.foldMix(B, stages, mode, centre)                     combine
+ *       A rectifier → mixer cascade: `stages` (1–6) full-wave rectifiers with the B chain mixed
+ *       in after each one but the last: x = R(A); repeat x = R(M(x, B)). mode 0 avg (x + B)/2
+ *       · 1 add x + B · 2 sub x − B. Every fold boundary moves with the B picture, where
+ *       foldChain's phase moves them all at once. R(x) = |1 − 2·fract(x − centre + ½)| is 0 at
+ *       centre and 1 half a unit away, periodic, so add/sub sums fold back into 0–1. The
+ *       hardware's rectifier centre (0.5 or 0) and its over-range behaviour are unknown:
+ *       centre 0.5 (default) folds like .fold, centre 0 is a plain |x| near zero.
+ *
  * Load in the editor (served by jsDelivr from a tagged GitHub release):
- *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+ *   await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
  * loadScript resolves even when the URL fails to load, so check that
  * `hydraEuro.version` exists afterwards.
  */
 ;(() => {
   const NAME = 'hydra-euro'
-  const VERSION = '0.4.0'
+  const VERSION = '0.5.0'
   const fail = (msg) => { throw new Error(`${NAME}: ${msg}`) }
 
   const G = window
@@ -461,9 +514,11 @@
     inputs: [
       { type: 'float', name: 'mode', default: 0 },
       { type: 'float', name: 'curve', default: 1 },
+      { type: 'float', name: 'pair', default: 0 },
     ],
     glsl: `
-      vec2 p = pow(abs(2.0 * _c0.rg - 1.0), vec2(max(curve, 0.01)));
+      vec2 s = pair < 0.5 ? _c0.rg : pair < 1.5 ? _c0.gb : _c0.rb;
+      vec2 p = pow(abs(2.0 * s - 1.0), vec2(max(curve, 0.01)));
       float o = mode < 0.5 ? 0.5 * (p.x + p.y)
               : mode < 1.5 ? min(p.x, p.y)
               : mode < 2.5 ? max(p.x, p.y)
@@ -917,6 +972,146 @@
       return texture2D(tex, fract(_st + amount * dv));   // wraps like src()`,
   })
 
+  // ═══ v0.5.0 ═══════════════════════════════════════════════════════════════
+
+  // ─── lumaHueBy (luma-to-hue colorizer, hue angle per pixel) ──────────────
+  setFunction({
+    name: 'lumaHueBy',
+    type: 'combine',
+    inputs: [
+      { type: 'float', name: 'depth', default: 1 },
+      { type: 'float', name: 'spread', default: 1 },
+      { type: 'float', name: 'sat', default: 1 },
+    ],
+    glsl: TO_IQ + `
+      float m = dot(_c1.rgb, vec3(0.299, 0.587, 0.114)) - 0.5;
+      float a = 6.2831853 * (depth * m + spread * (Y - 0.5)), ca = cos(a), sa = sin(a);
+      iq = sat * vec2(ca * iq.x - sa * iq.y, sa * iq.x + ca * iq.y);
+      return vec4(${FROM_IQ('Y', 'iq.x', 'iq.y')}, _c0.a);`,
+  })
+
+  // ─── chromaKeyBy (chroma key, key colour per pixel) ──────────────────────
+  // Same window maths as chromaKey; the centre is cv.rg read as toYIQ's (I + ½, Q + ½)
+  setFunction({
+    name: 'chromaKeyBy',
+    type: 'combine',
+    inputs: [
+      { type: 'float', name: 'depth', default: 1 },
+      { type: 'float', name: 'size', default: 0.2 },
+      { type: 'float', name: 'fringe', default: 0.1 },
+    ],
+    glsl: TO_IQ + `
+      vec2 d = abs(iq - depth * (_c1.rg - 0.5));
+      float k = clamp((size - max(d.x, d.y)) / max(fringe, 1e-3) + 0.5, 0.0, 1.0);
+      return vec4(c, _c0.a * (1.0 - k));`,
+  })
+
+  // ─── dither (ordered Bayer dither) ───────────────────────────────────────
+  // Bayer index built bit by bit (WebGL1 has no integer ops): for each bit i of the cell's
+  // x and y, add (2·(x_i XOR y_i) + y_i)·4^(n−1−i). n = 1, 2, 3 gives the 2×2, 4×4, 8×8 matrix.
+  setFunction({
+    name: 'dither',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'levels', default: 2 },
+      { type: 'float', name: 'size', default: 2 },
+      { type: 'float', name: 'mode', default: 0 },
+    ],
+    glsl: `
+      vec2 cell = floor(gl_FragCoord.xy / max(floor(size), 1.0));
+      float n = mode < 0.5 ? 2.0 : mode < 1.5 ? 3.0 : 1.0;
+      float B = 0.0;
+      for (int i = 0; i < 3; i++) {
+        if (float(i) >= n) break;
+        vec2 b = mod(floor(cell / exp2(float(i))), 2.0);
+        B += (2.0 * abs(b.x - b.y) + b.y) * exp2(2.0 * (n - 1.0 - float(i)));
+      }
+      float t = (B + 0.5) / exp2(2.0 * n);
+      float L = max(floor(levels), 2.0) - 1.0;
+      return vec4(floor(clamp(_c0.rgb, 0.0, 1.0) * L + t) / L, _c0.a);`,
+  })
+
+  // ─── phaser (per-channel horizontal delay in YIQ) ─────────────────────────
+  // 4 reads: the pixel itself (its Y, I + ½, Q + ½ set each channel's delay), then one per channel.
+  // A delay line maps forward (a sample written at x appears at x + d); the gather here uses the
+  // delay computed at the output pixel, which is the same wherever the value changes slowly.
+  setFunction({
+    name: 'phaser',
+    type: 'src',
+    inputs: [
+      { type: 'sampler2D', name: 'tex', default: out0 },
+      { type: 'float', name: 'yPhase', default: 0 },
+      { type: 'float', name: 'iPhase', default: 0.02 },
+      { type: 'float', name: 'qPhase', default: 0.02 },
+      { type: 'float', name: 'yDisp', default: 0 },
+      { type: 'float', name: 'iDisp', default: 0 },
+      { type: 'float', name: 'qDisp', default: 0 },
+      { type: 'float', name: 'flip', default: 0 },
+    ],
+    glsl: `
+      const vec3 LW = vec3(0.299, 0.587, 0.114), IW = vec3(0.596, -0.274, -0.322), QW = vec3(0.211, -0.523, 0.312);
+      vec4 x0 = texture2D(tex, _st);
+      vec3 v = vec3(dot(x0.rgb, LW), dot(x0.rgb, IW) + 0.5, dot(x0.rgb, QW) + 0.5);
+      vec3 d = vec3(yPhase, iPhase, qPhase) + vec3(yDisp, iDisp, qDisp) * v;
+      float f = mod(floor(flip + 0.5), 8.0);
+      vec3 inv = vec3(floor(f / 4.0), mod(floor(f / 2.0), 2.0), mod(f, 2.0));   // 1 = inverted
+      float Y = dot(texture2D(tex, vec2(fract(_st.x - d.x), _st.y)).rgb, LW);   // wraps like src()
+      float I = dot(texture2D(tex, vec2(fract(_st.x - d.y), _st.y)).rgb, IW);
+      float Q = dot(texture2D(tex, vec2(fract(_st.x - d.z), _st.y)).rgb, QW);
+      Y = inv.x > 0.5 ? 1.0 - Y : Y;
+      I = inv.y > 0.5 ? -I : I;
+      Q = inv.z > 0.5 ? -Q : Q;
+      return vec4(${FROM_IQ('Y', 'I', 'Q')}, x0.a);`,
+  })
+
+  // ─── foldChain (doubler cascade with routed phase) ────────────────────────
+  // route's base-3 digits, least significant first = stage 1: 0 off · 1 +phase · 2 −phase.
+  // The +0.5 offsets keep floor/mod exact on integers whatever the GPU's division rounding.
+  setFunction({
+    name: 'foldChain',
+    type: 'color',
+    inputs: [
+      { type: 'float', name: 'freq', default: 1 },
+      { type: 'float', name: 'phase', default: 0 },
+      { type: 'float', name: 'route', default: 1 },
+      { type: 'float', name: 'stages', default: 5 },
+    ],
+    glsl: `
+      vec3 x = _c0.rgb * freq;
+      float n = clamp(floor(stages), 1.0, 6.0), r = floor(max(route, 0.0)), p = 1.0;
+      for (int i = 0; i < 6; i++) {
+        if (float(i) >= n) break;
+        float dg = floor(mod(floor((r + 0.5) / p) + 0.5, 3.0));
+        x += dg < 0.5 ? 0.0 : dg < 1.5 ? phase : -phase;
+        x = 1.0 - abs(1.0 - 2.0 * fract(x));
+        p *= 3.0;
+      }
+      return vec4(x, _c0.a);`,
+  })
+
+  // ─── foldMix (rectifier → mixer cascade with a second chain) ──────────────
+  // R(x) = |1 − 2·fract(x − c + ½)|: 0 at the centre c, 1 at c ± ½, periodic, so add/sub sums
+  // fold back into 0–1 instead of clipping. stages rectifiers, B mixed in between them.
+  setFunction({
+    name: 'foldMix',
+    type: 'combine',
+    inputs: [
+      { type: 'float', name: 'stages', default: 4 },
+      { type: 'float', name: 'mode', default: 0 },
+      { type: 'float', name: 'centre', default: 0.5 },
+    ],
+    glsl: `
+      vec3 b = _c1.rgb;
+      vec3 x = abs(1.0 - 2.0 * fract(_c0.rgb - centre + 0.5));
+      float n = clamp(floor(stages), 1.0, 6.0);
+      for (int i = 1; i < 6; i++) {
+        if (float(i) >= n) break;
+        x = mode < 0.5 ? 0.5 * (x + b) : mode < 1.5 ? x + b : x - b;
+        x = abs(1.0 - 2.0 * fract(x - centre + 0.5));
+      }
+      return vec4(x, _c0.a);`,
+  })
+
   // ─── accum (integrator for modulated speeds) ─────────────────────────────
   // step(dt) runs once per new frame time, however many arguments call the returned function
   const perFrame = (step) => {
@@ -979,5 +1174,5 @@
   }
 
   G.hydraEuro = { version: VERSION, iqOf, scrolls, accum }
-  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps .lumaHue .compose .bits .alu .wrapShift .wrapShiftBy .lineScramble .lineScrambleColor .waveshape howlround scanEnhance .procBy meshWarp · hydraEuro.scrolls .accum`)
+  console.log(`${NAME} ${VERSION} loaded: .fold .foldBy scanOsc resetOsc scanFilter .key .keyBy .hv .logic .remap .polar .ribbons .toYIQ .fromYIQ .iq .chromaKey ramps .lumaHue .compose .bits .alu .wrapShift .wrapShiftBy .lineScramble .lineScrambleColor .waveshape howlround scanEnhance .procBy meshWarp .lumaHueBy .chromaKeyBy .dither phaser .foldChain .foldMix · hydraEuro.scrolls .accum`)
 })()

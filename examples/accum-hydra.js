@@ -1,7 +1,7 @@
 // accum × Hydra — in any float argument of built-in or package functions.
 //   o0 feedback spin with an accelerating rotation: src(o0).rotate(accum) · o1 fold phase
 //   o2 howlround's per-line shift integrating · o3 two accumulators for scrollX / scrollY at varying speeds
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 src(o0).scale(1.01).rotate(hydraEuro.accum(() => 0.01 * Math.sin(time * 0.2), 0)).color(0.97, 0.97, 0.97)
   .add(shape(3, 0.1, 0.01).color(1, 0.6, 0.2)).out(o0)

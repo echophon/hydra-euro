@@ -3,7 +3,7 @@
 //   o2 inside feedback: linear peaking (enhance 0) re-applied every frame, so edges ring further to the right each pass
 //      (keep (1 + ring)·(1 − blend) below 1, or the loop's ringing grows into noise)
 //   o3 the enhanced picture as a modulation source for its own source
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 voronoi(4, 0.2, 0.4).mult(osc(8, 0.05, 1)).out(o0)
 

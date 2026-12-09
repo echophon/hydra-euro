@@ -4,7 +4,7 @@
 //   unlike hue() (HSV), a hue cycle with iq doesn't change brightness
 //   o0 a hue cycle at constant luma · o1 fold in YIQ space · o2 greys tinted by a rotating
 //   chroma offset · o3 saturation swept through 0 into the complementary colours
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const scene = () => osc(10, 0.05, 1.5).modulate(noise(2, 0.1), 0.2)
 

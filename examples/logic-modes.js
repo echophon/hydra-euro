@@ -2,7 +2,7 @@
 // A = a horizontal triangle (ramps mirrored), B = a radial ramp; folded so the result shows.
 //   o0 mode 3 |a − b| (XOR) · o1 mode 4 biased difference (a − b)/2 + ½ · o2 mode 5 mix (fixed blends per channel)
 //   o3 all six in turn, 2 s each: 0 avg · 1 min (AND) · 2 max (OR) · 3 XOR · 4 diff · 5 mix
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const A = () => ramps(1, 1, 0, 0, () => time * 0.05).r()
 const B = () => shape(100, 0, 1.5)

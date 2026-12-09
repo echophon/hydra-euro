@@ -2,7 +2,7 @@
 //   o1 shape cycling every 2 s: sine → triangle → saw → square (all start at 0 on each edge)
 //   o2 gate toggling every 2 s: off = the wave runs through the shapes; on = held at 0 inside
 //   o3 th sweeping 0.1 → 0.9 over a soft-edged sync: the reset point moves through each blur
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 shape(5, 0.28, 0.15).rotate(() => time * 0.2)
   .add(shape(100, 0.1, 0.15).scrollX(() => 0.3 * Math.sin(time * 0.4)))

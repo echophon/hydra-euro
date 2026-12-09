@@ -6,7 +6,7 @@
 //   rgb is premultiplied (on black); alpha is the composite's coverage, so the result can be composed again.
 //   o0 every mode in turn, 2 s each · o1 xor (11) of two moving keyed figures
 //   o2 A in B (5): an osc only inside a circle · o3 atop (9) with alpha keys from .key()
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const sq = () => shape(4, 0.5, 0.01).rotate(() => time * 0.2).key(0.5, 64).color(1, 0.55, 0.2)
 const ci = () => shape(100, 0.4, 0.01).scrollX(() => 0.15 * Math.sin(time)).key(0.5, 64).color(0.2, 0.6, 1)

@@ -4,7 +4,7 @@
 //   o2 inside a feedback loop: each pass turns hue by luma, so trails cycle through colours as they fade
 //      (the new figure goes in with .logic(…, 2), a max, so the loop can't pile up to white)
 //   o3 as a modulator: the colorized field's r/g displace an osc
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 voronoi(6, 0.3, 0.3).kaleid(5).lumaHue(() => time * 0.03, 2, 1, 1).out(o0)
 

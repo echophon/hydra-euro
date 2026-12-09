@@ -8,7 +8,7 @@
 //     each line's chroma turns by hue × its offset; invert n > 0 inverts alternate bands of 2^(n−1) lines
 //   o0 cut-and-rotate, decode sweeping so lines lock and lose · o1 line delay with its colour error,
 //   key rolling 25 times a second · o2 sawtooth shear · o3 colour half alone with inverted line pairs
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const scene = () => shape(4, 0.5, 0.01).rotate(() => time * 0.2).color(1, 0.6, 0.2)
   .add(osc(20, 0.05, 1).mult(shape(100, 0.3, 0.01)))

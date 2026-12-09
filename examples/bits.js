@@ -5,7 +5,7 @@
 //                                   0 ADD · 1 SUB (mod 8) · 2 AND · 3 OR · 4 XOR · 5 NAND · 6 NOR · 7 XNOR
 //   o0 a ramp with the bit order stepping: eight stairs reshuffled into barcodes
 //   o1 XOR-crushed colour noise · o2 alu XOR of two oscs: a plaid · o3 alu ADD of rings and a turning ramp
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 ramps().r().bits(() => Math.floor(time) % 6).color(0.4, 1, 0.7).out(o0)
 

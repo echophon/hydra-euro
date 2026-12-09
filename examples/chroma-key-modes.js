@@ -5,7 +5,7 @@
 //   o1 fringe sweeping 0.01 → 0.3: the same window, hard edge → wide soft edge
 //   o2 the key colour circling the IQ plane (iqOf of a hue wheel): the cut-out travels
 //   o3 a darker green screen: left the default (pure-green) key, right aimed with hydraEuro.iqOf
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const field = () => osc(4, 0.05, 2).modulate(noise(2, 0.1), 0.3)
 const over = (keyed) => solid(1, 1, 1).layer(keyed)

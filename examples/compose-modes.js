@@ -1,7 +1,7 @@
 // compose modes — four of the twelve, with alpha keys (key 0) so the two shapes stay coloured.
 //   A = orange square, B = blue circle, overlapping.
 //   o0 3 A over B · o1 5 A in B (A only where B is) · o2 7 A out B (A with B cut away) · o3 11 xor
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const A = () => shape(4, 0.5, 0.01).rotate(() => time * 0.2).scrollX(-0.08).key(0.5, 64).color(1, 0.55, 0.2)
 const B = () => shape(100, 0.45, 0.01).scrollX(0.1).key(0.5, 64).color(0.2, 0.6, 1)

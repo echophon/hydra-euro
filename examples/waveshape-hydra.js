@@ -3,7 +3,7 @@
 //   o1 after noise + colorama: the antitrapezoid folds the colour field back on itself
 //   o2 in feedback: an S-curve each pass pushes the loop to black and white
 //   o3 before thresh: the curve moves where the threshold falls on a smooth source
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 osc(40, 0.05, 1.2).modulateScale(shape(100, 0, 1.5).fold(3, () => -time * 0.1).waveshape(4, 5), 0.4).out(o0)
 

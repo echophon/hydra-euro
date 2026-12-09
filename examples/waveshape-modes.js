@@ -2,7 +2,7 @@
 // level (white = 1 at the top). The plot is itself a chain: ramps → waveshape → diff(V ramp) → key.
 //   o0 all eight modes in turn, 2 s each (gain 3) · o1 the same modes on a folded radial ramp
 //   o2 mode 4 trapezoid, gain sweeping 1 → 8 · o3 mode 7 curve, gain sweeping 0.25 → 4
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const plot = (m, g) => ramps().r().waveshape(m, g).diff(ramps().g().invert()).key(0.015, -40)
 const MODE = () => Math.floor(time / 2) % 8
