@@ -3,7 +3,7 @@
 //   o1 the CV is a .key() outline: contrast boost only along a moving contour
 //   o2 after kaleid; the CV is the same kaleid source rotated, so colour shifts follow the symmetry
 //   o3 as a modulator after procBy: the processed picture displaces a ramp
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 osc(20, 0.05, 1).rotate(() => time * 0.05).procBy(src(o0).scale(1.02), 1.5, 0, 0.3).out(o0)
 

@@ -7,7 +7,7 @@
 //   o1 the source: a turning triangle and a small osc disc · o0 howlround of it
 //   o2 frame AND line feedback: howlround reads its own output, plus the source
 //   o3 converging (zoom < 1) with drift, the shift integrating with hydraEuro.accum
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 shape(3, 0.2, 0.01).rotate(() => time * 0.3).color(1, 0.5, 0.2)
   .add(osc(30, 0.1, 1).mult(shape(100, 0.08, 0.01).scrollY(-0.35))).out(o1)

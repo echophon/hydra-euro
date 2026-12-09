@@ -3,7 +3,7 @@
 //   o1 before thresh + diff: folded squares hard-keyed, XORed with an osc
 //   o2 inside modulateScale: folded hv rings as the zoom field of an osc
 //   o3 voronoi folded, then kaleid + colorama
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 osc(10, 0.1, 1).modulateRotate(noise(2, 0.1), 0.6).fold(2, () => time * 0.05).out(o0)
 

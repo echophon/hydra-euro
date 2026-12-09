@@ -11,7 +11,7 @@ Sibling of [hydra-scan](../hydra-scan) (`hydra-scanimate.js`: scan-processor, sl
 ## Use
 
 ```js
-await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript('https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 shape(100, 0, 1.5).fold(8, () => -time * 0.3).out()
 ```
 
@@ -38,7 +38,7 @@ Each example uses all four outputs (o0–o3), and its header comment says what e
 | `.fold` / `.foldBy` | [overview](examples/fold.js) · [modes](examples/fold-modes.js) · [with Hydra built-ins](examples/fold-hydra.js) |
 | `scanOsc` | [overview](examples/scan-osc.js) · [modes](examples/scan-osc-modes.js) · [with Hydra built-ins](examples/scan-osc-hydra.js) |
 | `.key` / `.keyBy` | [overview](examples/key.js) · [modes](examples/key-modes.js) · [with Hydra built-ins](examples/key-hydra.js) |
-| `.hv` / `.logic` | [overview](examples/hv.js) · [modes](examples/hv-modes.js) · [logic modes](examples/logic-modes.js) · [with Hydra built-ins](examples/hv-hydra.js) |
+| `.hv` / `.logic` | [overview](examples/hv.js) · [modes](examples/hv-modes.js) · [pair (chroma plane)](examples/hv-pair.js) · [logic modes](examples/logic-modes.js) · [with Hydra built-ins](examples/hv-hydra.js) |
 | `.remap` / `.polar` | [overview](examples/remap.js) · [modes](examples/remap-modes.js) · [with Hydra built-ins](examples/remap-hydra.js) |
 | `scanFilter` | [overview](examples/scan-filter.js) · [modes](examples/scan-filter-modes.js) · [with Hydra built-ins](examples/scan-filter-hydra.js) |
 | `.ribbons` | [overview](examples/ribbons.js) · [modes](examples/ribbons-modes.js) · [with Hydra built-ins](examples/ribbons-hydra.js) |
@@ -58,6 +58,12 @@ Each example uses all four outputs (o0–o3), and its header comment says what e
 | `.procBy` | [overview](examples/proc-by.js) · [modes](examples/proc-by-modes.js) · [with Hydra built-ins](examples/proc-by-hydra.js) |
 | `meshWarp` | [overview](examples/mesh-warp.js) · [modes](examples/mesh-warp-modes.js) · [with Hydra built-ins](examples/mesh-warp-hydra.js) |
 | `hydraEuro.accum` | [overview](examples/accum.js) · [modes](examples/accum-modes.js) · [with Hydra built-ins](examples/accum-hydra.js) |
+| `.lumaHueBy` | [overview](examples/luma-hue-by.js) · [modes](examples/luma-hue-by-modes.js) · [with Hydra built-ins](examples/luma-hue-by-hydra.js) |
+| `.chromaKeyBy` | [overview](examples/chroma-key-by.js) · [modes](examples/chroma-key-by-modes.js) · [with Hydra built-ins](examples/chroma-key-by-hydra.js) |
+| `.dither` | [overview](examples/dither.js) · [modes](examples/dither-modes.js) · [with Hydra built-ins](examples/dither-hydra.js) |
+| `phaser` | [overview](examples/phaser.js) · [modes](examples/phaser-modes.js) · [with Hydra built-ins](examples/phaser-hydra.js) |
+| `.foldChain` | [overview](examples/fold-chain.js) · [modes](examples/fold-chain-modes.js) · [with Hydra built-ins](examples/fold-chain-hydra.js) |
+| `.foldMix` | [overview](examples/fold-mix.js) · [modes](examples/fold-mix-modes.js) · [with Hydra built-ins](examples/fold-mix-hydra.js) |
 
 ## Research
 
@@ -83,6 +89,7 @@ Local only: `research/` is in `.gitignore`.
   - `kaleid()` folds around the top-left corner without re-centring, so a sparse, centred source (a `howlround` fan) can come out black; space-filling sources are fine.
 - **Composition is premultiplied on black.** `compose` treats its inputs as straight colour and outputs the composite over black with alpha = coverage. Hard alpha keys (`.key(…, 64)`) recompose cleanly, in nests and in feedback; luma keys re-key by brightness each pass.
 - **Feedback stability.** Any gain inside a loop compounds: `scanEnhance`'s peaking needs (1 + ring)·(1 − new-input share) < 1; `howlround`'s total gain is inject·(1 − decay^taps)/(1 − decay). Clip with a max (`.logic(…, 2)`) rather than `.add()` to insert a figure without piling up to white.
+- **Ordered dither freezes in feedback.** A fixed threshold pattern can't decay a pixel below its level, so `.dither()` inside a loop locks into a static pattern: dither after the loop, not inside it.
 - **Speeds that change need an integral.** `() => time * speed()` jumps whenever `speed` changes; `hydraEuro.accum(speed)` integrates once per frame.
 
 ## Plan (ranked shortlist from the note)
@@ -114,3 +121,13 @@ Local only: `research/` is in `.gitignore`.
 22. ✅ `meshWarp(tex, disp, amount, res)`: piecewise-linear vertex-mesh warp ([example](examples/mesh-warp.js))
 23. ✅ `hydraEuro.accum(rate, wrap)`: per-frame integrator, so modulated speeds don't jump ([example](examples/accum.js))
 24. ✅ `.logic` modes 4 (biased difference) and 5 (fixed mixes) ([example](examples/logic-modes.js))
+
+### v0.5.0 (per-pixel twins, chroma-plane shapes, dither, delay lines, fold cascades)
+
+25. ✅ `.lumaHueBy(cv, depth, spread, sat)`: `lumaHue` with the hue angle set per pixel by the cv chain's luma ([example](examples/luma-hue-by.js))
+26. ✅ `.chromaKeyBy(cv, depth, size, fringe)`: `chromaKey` with the key colour set per pixel by `cv.rg`, so a wipe or shape sweeps the keyed colour; the window's shape is still an open question in the notes ([example](examples/chroma-key-by.js))
+27. ✅ `.hv(mode, curve, pair)`: `pair` picks the inputs (0 r, g · 1 g, b · 2 r, b); `.toYIQ().hv(…, 1)` cuts shapes out of the chroma plane ([example](examples/hv-pair.js))
+28. ✅ `.dither(levels, size, mode)`: ordered Bayer dither in screen pixels, 4×4 / 8×8 / 2×2 matrices ([example](examples/dither.js))
+29. ✅ `phaser(tex, yPhase, iPhase, qPhase, yDisp, iDisp, qDisp, flip)`: per-channel horizontal delay line in YIQ, each channel delayed by its own phase + disp·its own value; flip inverts Y/I/Q before the delay ([example](examples/phaser.js))
+30. ✅ `.foldChain(freq, phase, route, stages)`: 1–6 doublers with phase routed (+/−/off) before each stage, one base-3 digit per stage (243 routings for 5 stages; the 6-stage variant rests on an unpublished manual) ([example](examples/fold-chain.js))
+31. ✅ `.foldMix(B, stages, mode, centre)`: rectifier → mixer cascade with chain B mixed in (avg / add / sub) between stages, so fold boundaries follow the picture; the hardware's rectifier centre is unknown, so it is an argument ([example](examples/fold-mix.js))

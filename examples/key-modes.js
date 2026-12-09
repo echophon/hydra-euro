@@ -3,7 +3,7 @@
 //   o1 outline: the contour line's width ≈ 2/gain, gain sweeping 4…32
 //   o2 negative gain inverts the key (alpha too): flips every π seconds
 //   o3 keyBy: an osc CV displaces the threshold, depth sweeping −1…1
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const disc = () => shape(100, 0, 1.5)
 const GAINS = [1, 2, 4, 8, 16, 64]

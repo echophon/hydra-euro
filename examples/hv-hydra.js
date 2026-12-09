@@ -3,7 +3,7 @@
 //   o1 hv as a modulateRotate() field: an osc twists more toward the edges
 //   o2 logic XOR between a built-in shape() and a thresholded noise
 //   o3 kaleid() before hv, then colorama()
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 gradient().rotate(() => time * 0.1).modulate(noise(2, 0.1), 0.1).hv(2).fold(4).color(0.4, 0.8, 1).out(o0)
 

@@ -5,7 +5,7 @@
 //   Hydra's contrast/brightness/hue/saturate take one value per frame; this takes a picture.
 //   o0 osc stripes set contrast and hue of a colour noise field · o1 a picture into its own contrast: solarization
 //   o2 folded rings set saturation · o3 a moving gradient sets brightness and hue
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 noise(3, 0.1).color(1, 0.6, 0.3).procBy(osc(20, 0.05).rotate(() => time * 0.1), 1, 0, 0.5).out(o0)
 

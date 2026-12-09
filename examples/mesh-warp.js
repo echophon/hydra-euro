@@ -4,7 +4,7 @@
 //   Reads wrap like src(). Stock Hydra's src(tex).modulate(disp.pixelate(res, res), amount) is the stepped version.
 //   o1 the displacement (noise) · o0 the source · o2 meshWarp of the source
 //   o3 rubber-sheet feedback: meshWarp of its own output, plus a figure
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 noise(2, 0.1).out(o1)
 

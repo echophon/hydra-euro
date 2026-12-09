@@ -5,7 +5,7 @@
 //   Patch them into ramps' phase offsets (scrolling moves the ramps), or into anything else:
 //   .fold(n, m.x), .rotate(m.y), .scroll(m.x, m.y), scanOsc(…), .color(…)
 //   o0 'O' orbit · o1 'PP' bounce · o2 'C' eased square · o3 'J' rosette + an 'RH' dot
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const S = hydraEuro.scrolls
 // A dot cut from moved ramps (hv circle + inverted key). Like Hydra's own shape(), it is

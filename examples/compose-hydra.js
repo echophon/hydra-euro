@@ -4,7 +4,7 @@
 //   o2 compose inside feedback with alpha keys: the new figure over (3) its zooming, fading past. Hard alpha keys
 //      recompose cleanly; luma keys would re-key the trail by its own brightness every pass and kill it at once
 //   o3 nested: (A in B) xor C, then colorama
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 voronoi(8, 0.3, 0.2).kaleid(6).compose(osc(20, 0.05, 1).rotate(() => time * 0.1), 11).out(o0)
 

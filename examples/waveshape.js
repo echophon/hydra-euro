@@ -5,7 +5,7 @@
 //     6 asymmetric fold · 7 continuous curve t^gain (> 1 expo, < 1 log)
 //   o0 folded ramp → trapezoid: flat-topped bars · o1 antisine on an osc: hard edges, flat middle
 //   o2 expo-curved H/V ramps into .hv(0): a four-pointed star · o3 S-curve contrast on voronoi
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 ramps().r().fold(6, () => time * 0.05).waveshape(4, 6).color(1, 0.6, 0.2).out(o0)
 

@@ -3,7 +3,7 @@
 //   o1 before pixelate: crushed values in coarse blocks, a low-colour digitizer look
 //   o2 as a modulator: bit-reordered noise drives modulateRotate, so the displacement jumps in steps
 //   o3 alu inside feedback: an osc XORed with its own zooming past → digital churn
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 voronoi(5, 0.2, 0.3).kaleid(4).bits(4, 3, 6).colorama(() => time * 0.01).out(o0)
 

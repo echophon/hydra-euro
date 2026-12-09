@@ -6,7 +6,7 @@
 //     width = filter time constant (fraction of the frame width) · taps ≤ 32
 //   o0 the source · o1 mild sharpen with ringing · o2 hard drive: a black/white threshold with halos
 //   o3 smear and blowout: soft, bleeding highlights
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 shape(4, 0.4, 0.2).rotate(() => time * 0.2).color(1, 0.6, 0.3)
   .add(osc(15, 0.05, 1.2).mult(shape(100, 0.25, 0.01).scrollX(0.25)))

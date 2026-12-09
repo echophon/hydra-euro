@@ -2,7 +2,7 @@
 //   o0 the source · o1 howlround then modulateScale: the fan rippled by an osc zoom field
 //   o2 howlround then lumaHue (colorize): each brightness step of the fan gets its own hue
 //   o3 as a modulator: an osc displaced by the howlround field
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 shape(5, 0.15, 0.01).rotate(() => time * 0.3).color(0.4, 0.8, 1)
   .add(osc(20, 0.1, 1).mult(shape(100, 0.06, 0.01).scroll(() => 0.3 * Math.sin(time * 0.5), -0.3))).out(o0)

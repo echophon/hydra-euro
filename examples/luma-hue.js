@@ -4,7 +4,7 @@
 //   o0 a radial ramp colorized into spectral rings · o1 after .fold(): each fold repeats the spectrum
 //   o2 a coloured noise field rotated by its own luma, hue cycling with hydraEuro.accum
 //   o3 a colour osc with spread swinging through 0 (spread 0 = a plain uniform hue turn)
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 shape(100, 0, 1.5).lumaHue(() => time * 0.05, 3, 1, 1).out(o0)
 

@@ -4,7 +4,7 @@
 //   The integral keeps the motion continuous: modulate the speed freely.
 //   o0 spin whose speed swings forward and back, continuously · o1 hue cycling via lumaHue
 //   o2 a ramp's scroll speed set by a slow sine · o3 the naive () => time * speed version of o0, for comparison
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const speed = () => 2 * Math.sin(time * 0.3)
 const spin = hydraEuro.accum(speed, 1)

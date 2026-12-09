@@ -1,7 +1,7 @@
 // accum modes — the value drawn as a bar's position (left → right = 0 → 1).
 //   o0 rate 0.2 (number), wrap 1: a steady sawtooth · o1 rate () => sine: reverses smoothly, never jumps
 //   o2 wrap 0.25: four times as often · o3 audio-free stepped rate: speeds switch every 2 s, position continuous
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 const bar = (v) => shape(4, 0.04, 0.01).scale(1, 0.2, 5).scrollX(() => v() - 0.5)
 bar(hydraEuro.accum(0.2, 1)).out(o0)

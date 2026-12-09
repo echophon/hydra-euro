@@ -1,6 +1,6 @@
 // scanEnhance modes — o3 is the source (bars and a soft disc); one argument at a time.
 //   o0 enhance sweeping 0 → 0.8 · o1 ring sweeping 0 → 4 · o2 blowout sweeping 0 → 0.6
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 osc(6, 0.02).thresh(0.5, 0.1).mult(shape(4, 0.7, 0.01)).add(shape(100, 0.2, 0.3).color(0.8, 0.8, 0.8)).out(o3)
 

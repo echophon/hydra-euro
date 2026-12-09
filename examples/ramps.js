@@ -4,7 +4,7 @@
 //   A drop-in for gradient() in front of .hv / .polar / .remap / .fold
 //   o0 the angled ramp (b) turning, folded · o1 curve warping the spacing of diamond rings
 //   o2 ramps as remap coordinates: mirror edges + scale + rotate = a kaleidoscope · o3 rgb as is
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 // .b() takes the Angles output alone; the angle sweeps a full turn every 18 s
 ramps(0, 1, () => time * 20).b().fold(4, () => time * 0.1).color(1, 0.6, 0.2).out(o0)

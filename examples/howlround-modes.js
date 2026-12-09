@@ -1,7 +1,7 @@
 // howlround modes — o3 is the source (a turning square outline and a dot); one argument at a time.
 //   o0 zoom sweeping 0.9 → 1.1: converge ↔ fan out · o1 decay sweeping 0.7 → 0.97 (inject compensates)
 //   o2 drift sweeping −0.05 → 0.05 turns per line: the fan's hue spirals
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 shape(4, 0.25, 0.01).sub(shape(4, 0.22, 0.01)).rotate(() => time * 0.2).add(shape(100, 0.03, 0.01).scrollX(0.2)).out(o3)
 

@@ -3,7 +3,7 @@
 //   o1 one bit as a mask: .g() takes the "twos" bit of a palette-cycling ribbons, masking an osc
 //   o2 the window key as a matte: ribbons only between .35 and .65, layered over a voronoi
 //   o3 feedback: ribbons rings layered (by their window alpha) over src(o3), shrunk and faded
-await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.4.0/hydra-euro.js')
+await loadScript(window.HYDRA_EURO_URL || 'https://cdn.jsdelivr.net/gh/echophon/hydra-euro@v0.5.0/hydra-euro.js')
 
 noise(2, 0.1).modulate(osc(5, 0.1), 0.1).ribbons(0, 1, 0, 0.3).kaleid(4).out(o0)
 
